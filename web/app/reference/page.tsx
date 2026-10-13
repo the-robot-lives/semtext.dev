@@ -114,7 +114,11 @@ export default function ReferencePage() {
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
           Every tag, on its own page
         </h1>
-        <p className="mt-4 max-w-3xl text-base leading-7 text-ink-mute">
+        <p className="mt-4 max-w-3xl text-base leading-7 text-ink">
+          Pick an element: its page opens with a working example and the
+          Copy and Save controls.
+        </p>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-ink-mute">
           All {SEM_TAGS.length + NPL_TAGS.length} SemText and NPL tags, each
           with its options, children and an authored example on its own page
           — generated from the normative schema files of spec v{SPEC_VERSION}

@@ -135,47 +135,12 @@ function ElementBody({ tag: t }: { tag: TagRecord }) {
         </p>
       ) : null}
 
-      {t.attributes.length > 0 ? (
-        <div className="mt-5 max-w-3xl overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-white/15 text-xs uppercase tracking-wide text-ink-faint">
-                <th scope="col" className="py-2 pr-4 font-medium">Option</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Required</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Type · values</th>
-                <th scope="col" className="py-2 pr-4 font-medium">Default</th>
-                <th scope="col" className="py-2 font-medium">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              {t.attributes.map((a) => (
-                <AttrRow key={a.name} a={a} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p className="mt-5 max-w-3xl text-sm leading-6 text-ink-mute">
-          {t.attributes.length === 0 && missing.includes("attributes")
-            ? "The schema file states no options for this tag."
-            : "No options beyond the global attribute catalog are stated for this tag."}
-        </p>
-      )}
-
-      {t.children.length > 0 ? (
-        <div className="mt-5 max-w-3xl">
-          <p className="g-nav-title">Children</p>
-          <ul className="mt-2 flex flex-col gap-1 text-sm leading-6 text-ink-mute" role="list">
-            {t.children.map((c) => (
-              <li key={c.name}>
-                <code className="font-mono text-ink">&lt;{c.name}&gt;</code>
-                {c.note ? <span className="ml-2">{c.note}</span> : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-
+      {/* The example leads: a visitor who came for a snippet gets the
+          code window — Copy and Save in its chrome — without scrolling past
+          the options table. */}
+      <h2 id="example" className="mt-10 text-xl font-semibold tracking-tight text-ink">
+        Example
+      </h2>
       {t.example ? (
         t.name === "sem-md" ? (
           /* The one example that IS Markdown: a Render/Source toggle over
@@ -183,7 +148,7 @@ function ElementBody({ tag: t }: { tag: TagRecord }) {
              Render (the default) renders the table — statically for the
              zero-JS export, live via the chunks/sem-md.js upgrade once
              the lazy loader hydrates this example. */
-          <div className="mt-5 max-w-3xl">
+          <div className="mt-4 max-w-3xl">
             <SemMdExample
               source={t.example}
               renderedHtml={REFERENCE_SEM_MD_RENDERED}
@@ -204,10 +169,57 @@ function ElementBody({ tag: t }: { tag: TagRecord }) {
           />
         )
       ) : (
-        <p className="mt-5 max-w-3xl text-sm italic leading-6 text-ink-faint">
+        <p className="mt-4 max-w-3xl text-sm italic leading-6 text-ink-faint">
           The schema file states no authoring example for this tag.
         </p>
       )}
+
+      <h2 id="options" className="mt-10 text-xl font-semibold tracking-tight text-ink">
+        Options
+      </h2>
+      {t.attributes.length > 0 ? (
+        <div className="mt-4 max-w-3xl overflow-x-auto">
+          <table className="w-full border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/15 text-xs uppercase tracking-wide text-ink-faint">
+                <th scope="col" className="py-2 pr-4 font-medium">Option</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Required</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Type · values</th>
+                <th scope="col" className="py-2 pr-4 font-medium">Default</th>
+                <th scope="col" className="py-2 font-medium">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.attributes.map((a) => (
+                <AttrRow key={a.name} a={a} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="mt-4 max-w-3xl text-sm leading-6 text-ink-mute">
+          {t.attributes.length === 0 && missing.includes("attributes")
+            ? "The schema file states no options for this tag."
+            : "No options beyond the global attribute catalog are stated for this tag."}
+        </p>
+      )}
+
+      {t.children.length > 0 ? (
+        <div className="max-w-3xl">
+          <h2 id="children" className="mt-10 text-xl font-semibold tracking-tight text-ink">
+            Children
+          </h2>
+          <ul className="mt-4 flex flex-col gap-1 text-sm leading-6 text-ink-mute" role="list">
+            {t.children.map((c) => (
+              <li key={c.name}>
+                <code className="font-mono text-ink">&lt;{c.name}&gt;</code>
+                {c.note ? <span className="ml-2">{c.note}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
 
       <p className="mt-4 text-xs text-ink-faint">
         Source:{" "}

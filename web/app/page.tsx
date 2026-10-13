@@ -41,6 +41,93 @@ function SectionHead({
   );
 }
 
+/*
+ * The page's own table of contents, in page order and grouped by the job
+ * a visitor is doing. Every landing section id is here, so nothing on the
+ * page is reachable only by scrolling; the top bar covers the first two
+ * groups' entry points and the "Elsewhere" row covers the other pages
+ * (the top bar hides its links below the sm breakpoint, this row does not).
+ */
+const CONTENTS: Array<{ group: string; links: Array<[string, string]> }> = [
+  { group: "Try it", links: [["See it work", "#try"]] },
+  {
+    group: "Use it",
+    links: [
+      ["Get started", "#start"],
+      ["Get a snippet", "#snippet"],
+      ["What ships", "#surface"],
+    ],
+  },
+  {
+    group: "How it works",
+    links: [
+      ["Tiers", "#tiers"],
+      ["Reading", "#reading"],
+    ],
+  },
+  {
+    group: "Fit",
+    links: [
+      ["Scope", "#scope"],
+      ["Add Ons", "#addons"],
+      ["Extend", "#extend"],
+    ],
+  },
+  {
+    group: "Elsewhere",
+    links: [
+      ["Reference", "/reference/"],
+      ["Read the spec", "/spec/semtext.html"],
+      ["Docs", "/docs/"],
+    ],
+  },
+];
+
+function Contents() {
+  return (
+    <nav
+      aria-label="On this page"
+      className="border-b border-white/10 px-4 sm:px-6"
+    >
+      <div className="mx-auto flex max-w-docs flex-wrap gap-x-8 gap-y-3 py-5">
+        {CONTENTS.map(({ group, links }) => (
+          <div key={group} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-ink-faint">
+              {group}
+            </span>
+            {links.map(([label, href]) => (
+              <a
+                key={href}
+                href={href}
+                className="inline-flex min-h-6 items-center text-sm text-ink-mute underline-offset-4 hover:text-ink hover:underline"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+/* A section's way out: every section ends pointing somewhere. */
+function Next({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <p className="mt-10 text-sm">
+      <a
+        href={href}
+        className="font-mono text-violet-soft underline-offset-4 hover:underline"
+      >
+        {children} →
+      </a>
+    </p>
+  );
+}
+
+/* Direct links for the snippet row: the elements most documents start with. */
+const STARTER_ELEMENTS = ["sem-note", "sem-facts", "sem-procedure", "sem-reveal", "sem-code", "sem-table"];
+
 const FACTS: Array<{
   id: string;
   statement: string;
@@ -240,29 +327,33 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
                 href="#start"
+                data-cta="primary"
                 className="inline-flex min-h-11 items-center bg-violet px-5 py-2 text-sm font-semibold text-white hover:brightness-110"
               >
-                Get started
+                Use this product
               </a>
               <a
                 href="#try"
+                data-cta="secondary"
                 className="inline-flex min-h-11 items-center border border-violet-soft/60 px-5 py-2 text-sm font-medium text-ink hover:border-violet-soft"
               >
                 See it work
               </a>
+            </div>
+            {/* The snippet path: one quiet row, not a third button. Reference
+                and the spec stay in the top bar; this row names the task. */}
+            <p className="mt-4 text-sm leading-relaxed text-ink-mute"
+            >
+              <span className="font-mono text-ink-faint">Get a snippet →</span>{" "}
               <a
                 href="/reference/"
-                className="inline-flex min-h-11 items-center border border-code-border px-5 py-2 font-mono text-sm text-ink hover:border-violet-soft"
+                className="text-violet-soft underline underline-offset-4 decoration-violet-soft/40 hover:decoration-violet-soft"
               >
-                Reference
+                pick an element
               </a>
-              <a
-                href="/spec/semtext.html"
-                className="inline-flex min-h-11 items-center border border-code-border px-5 py-2 font-mono text-sm text-ink hover:border-violet-soft"
-              >
-                Read the spec
-              </a>
-            </div>
+              ; every element page opens with its example, ready to copy or
+              save.
+            </p>
             <dl className="mt-8 grid grid-cols-2 gap-3 font-mono text-xs text-ink-mute">
               <div>
                 <dt className="text-ink-faint">files</dt>
@@ -278,6 +369,8 @@ export default function Home() {
           <HeroWindow />
         </div>
       </section>
+
+      <Contents />
 
       {/* Try -------------------------------------------------------------- */}
       <section
@@ -360,6 +453,225 @@ export default function Home() {
               .
             </p>
           </div>
+          <Next href="#start">Next: use this product</Next>
+        </div>
+      </section>
+
+      {/* Quick start ------------------------------------------------------ */}
+      <section
+        id="start"
+        aria-labelledby="start-h"
+        className="border-b border-white/10 px-4 py-14 sm:px-6 sm:py-20"
+      >
+        <div className="mx-auto max-w-docs">
+          <SectionHead id="start-h" eyebrow="Quick start" title="What you actually write.">
+            <p className="mt-3 leading-relaxed text-ink-mute">
+              A SemText document is an HTML file. The vocabulary is custom
+              elements with plain attributes —{" "}
+              <code className="font-mono text-violet-soft">
+                &lt;sem-facts view-as=&quot;flashcards&quot;&gt;
+              </code>
+              ,{" "}
+              <code className="font-mono text-violet-soft">
+                &lt;sem-step status=&quot;done&quot;&gt;
+              </code>{" "}
+              — so any editor, template language or generator that emits HTML
+              can emit it, and the browser parses it with or without a script.
+            </p>
+          </SectionHead>
+
+          <div className="mt-8">
+            <CodeViewer />
+          </div>
+          <p className="mt-3 text-sm text-ink-mute">
+            Save it, double-click it. That is the whole workflow. Written the
+            older way —{" "}
+            <code className="font-mono">
+              &lt;div class=&quot;sem-note&quot; data-variant=&quot;warning&quot;&gt;
+            </code>{" "}
+            — it renders and extracts the same; that spelling is the
+            compatibility alias, documented once in the spec&apos;s Appendix A.
+          </p>
+
+          <h3 className="mt-10 text-xl font-semibold tracking-tight text-ink">
+            Adding it to a project
+          </h3>
+          <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+            {[
+              <>
+                Copy{" "}
+                <code className="font-mono">semtext.css</code> — and, if you
+                want a theme,{" "}
+                <code className="font-mono">semtext-theme-&lt;name&gt;.css</code>{" "}
+                — next to your document, and set{" "}
+                <code className="font-mono">data-sem-theme</code> on{" "}
+                <code className="font-mono">&lt;html&gt;</code> to that
+                theme&apos;s name.
+              </>,
+              <>
+                Add <code className="font-mono">semtext.js</code>.
+                Link it, or paste it inline for a document you intend to send
+                as a single file.
+              </>,
+              <>
+                Write the content with{" "}
+                <code className="font-mono">sem-*</code> elements where
+                interactivity or machine-readability pays. Ordinary HTML stays
+                ordinary HTML.
+              </>,
+            ].map((step, i) => (
+              <li
+                key={i}
+                className="rounded-xl border border-code-border bg-slateink-lift p-4 text-sm leading-relaxed text-ink-mute"
+              >
+                <span className="mr-2 font-mono text-xs text-violet-soft">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+
+          <ThemeGenerator />
+
+          {/* Get a snippet: the landing → element-page path in one click.
+              Each element page opens with its authored example and the
+              code window's Copy and Save controls. */}
+          <div
+            id="snippet"
+            className="mt-12 rounded-xl border border-code-border bg-slateink-lift p-5"
+          >
+            <h3 className="text-xl font-semibold tracking-tight text-ink">
+              Get a snippet
+            </h3>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-mute">
+              Need one element, not a whole document? Each element page opens
+              with a working example you can copy or save as a file.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2" role="list">
+              {STARTER_ELEMENTS.map((name) => (
+                <li key={name}>
+                  <a
+                    href={`/reference/${name}/`}
+                    className="inline-flex min-h-9 items-center rounded-full border border-code-border px-3 font-mono text-sm text-ink hover:border-violet-soft"
+                  >
+                    &lt;{name}&gt;
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="/reference/"
+                  className="inline-flex min-h-9 items-center px-2 font-mono text-sm text-violet-soft underline-offset-4 hover:underline"
+                >
+                  All elements →
+                </a>
+              </li>
+            </ul>
+          </div>
+          <Next href="#surface">Next: what ships</Next>
+        </div>
+      </section>
+
+      {/* Surface ---------------------------------------------------------- */}
+      <section
+        id="surface"
+        aria-labelledby="surface-h"
+        className="border-b border-white/10 px-4 py-14 sm:px-6 sm:py-20"
+      >
+        <div className="mx-auto max-w-docs">
+          <SectionHead id="surface-h" eyebrow="Surface" title="Everything that ships.">
+            <p className="mt-3 leading-relaxed text-ink-mute">
+              One script and one stylesheet, plus an optional theme file.
+              Everything rides in the single{" "}
+              <code className="font-mono">semtext.js</code> — components,
+              interactivity, reading chrome, extraction and the Markdown
+              renderer — so a document needs no other assets. Measured
+              sizes live on the{" "}
+              <a
+                href="/#surface"
+                className="text-violet-soft underline-offset-4 hover:underline"
+              >
+                showcase
+              </a>
+              .
+            </p>
+          </SectionHead>
+
+          <dl className="mt-8 divide-y divide-white/5 border-y border-white/5">
+            {ARTIFACTS.map(([key, desc]) => (
+              <div
+                key={key}
+                className="grid gap-1 py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4"
+              >
+                <dt className="font-mono text-sm text-violet-soft">{key}</dt>
+                <dd className="text-sm leading-relaxed text-ink-mute">
+                  {desc}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <h3 className="mt-10 text-xl font-semibold tracking-tight text-ink">
+            The vocabulary
+          </h3>
+          <p className="mt-2 max-w-3xl leading-relaxed text-ink-mute">
+            Twenty-one element types mint records:{" "}
+            <code className="font-mono">sem-agent</code>,{" "}
+            <code className="font-mono">sem-note</code>,{" "}
+            <code className="font-mono">sem-facts</code> and{" "}
+            <code className="font-mono">sem-fact</code>,{" "}
+            <code className="font-mono">sem-details</code> and{" "}
+            <code className="font-mono">sem-detail</code>,{" "}
+            <code className="font-mono">sem-procedure</code> and{" "}
+            <code className="font-mono">sem-step</code>,{" "}
+            <code className="font-mono">sem-properties</code> and{" "}
+            <code className="font-mono">sem-property</code>,{" "}
+            <code className="font-mono">sem-views</code> and{" "}
+            <code className="font-mono">sem-view</code>,{" "}
+            <code className="font-mono">sem-reveal</code>,{" "}
+            <code className="font-mono">sem-progress</code>,{" "}
+            <code className="font-mono">sem-chronology</code> and{" "}
+            <code className="font-mono">sem-event</code>,{" "}
+            <code className="font-mono">sem-code</code>,{" "}
+            <code className="font-mono">sem-references</code> and{" "}
+            <code className="font-mono">sem-reference</code>,{" "}
+            <code className="font-mono">sem-table</code> and{" "}
+            <code className="font-mono">sem-md</code>.{" "}
+            <code className="font-mono">sem-reader</code> is chrome and mints
+            nothing.
+          </p>
+          <p className="mt-3 text-sm text-ink-mute">
+            Browse all of them — purpose, options, and the authored markup —
+            in the{" "}
+            <a
+              href="/reference/"
+              className="font-mono text-violet-soft underline-offset-4 hover:underline"
+            >
+              tag reference
+            </a>
+            .
+          </p>
+
+          <div className="mt-8 rounded-xl border border-code-border bg-slateink-lift p-5">
+            <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-ink-faint">
+              sem-agent
+            </p>
+            <p className="mt-2 font-semibold text-ink">SemText Guide</p>
+            <p className="mt-1 text-sm leading-relaxed text-ink-mute">
+              Answers questions about SemText from the facts on this page.
+            </p>
+            <p className="mt-2 font-mono text-xs leading-relaxed text-ink-faint">
+              Answer only from sem-fact records in this document; cite ids.
+            </p>
+          </div>
+          <p className="mt-3 text-sm text-ink-mute">
+            A <code className="font-mono">sem-agent</code> block, above:
+            document-level metadata aimed at a model, carried by the same file
+            a person is reading. It is inert to a browser and it is a record to
+            an extractor.
+          </p>
+          <Next href="#tiers">Next: how the tiers degrade</Next>
         </div>
       </section>
 
@@ -387,6 +699,7 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <Next href="#reading">Next: reading elements</Next>
         </div>
       </section>
 
@@ -602,186 +915,7 @@ export default function Home() {
               </ol>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Quick start ------------------------------------------------------ */}
-      <section
-        id="start"
-        aria-labelledby="start-h"
-        className="border-b border-white/10 px-4 py-14 sm:px-6 sm:py-20"
-      >
-        <div className="mx-auto max-w-docs">
-          <SectionHead id="start-h" eyebrow="Quick start" title="What you actually write.">
-            <p className="mt-3 leading-relaxed text-ink-mute">
-              A SemText document is an HTML file. The vocabulary is custom
-              elements with plain attributes —{" "}
-              <code className="font-mono text-violet-soft">
-                &lt;sem-facts view-as=&quot;flashcards&quot;&gt;
-              </code>
-              ,{" "}
-              <code className="font-mono text-violet-soft">
-                &lt;sem-step status=&quot;done&quot;&gt;
-              </code>{" "}
-              — so any editor, template language or generator that emits HTML
-              can emit it, and the browser parses it with or without a script.
-            </p>
-          </SectionHead>
-
-          <div className="mt-8">
-            <CodeViewer />
-          </div>
-          <p className="mt-3 text-sm text-ink-mute">
-            Save it, double-click it. That is the whole workflow. Written the
-            older way —{" "}
-            <code className="font-mono">
-              &lt;div class=&quot;sem-note&quot; data-variant=&quot;warning&quot;&gt;
-            </code>{" "}
-            — it renders and extracts the same; that spelling is the
-            compatibility alias, documented once in the spec&apos;s Appendix A.
-          </p>
-
-          <h3 className="mt-10 text-xl font-semibold tracking-tight text-ink">
-            Adding it to a project
-          </h3>
-          <ol className="mt-4 grid gap-3 sm:grid-cols-2">
-            {[
-              <>
-                Copy{" "}
-                <code className="font-mono">semtext.css</code> — and, if you
-                want a theme,{" "}
-                <code className="font-mono">semtext-theme-&lt;name&gt;.css</code>{" "}
-                — next to your document, and set{" "}
-                <code className="font-mono">data-sem-theme</code> on{" "}
-                <code className="font-mono">&lt;html&gt;</code> to that
-                theme&apos;s name.
-              </>,
-              <>
-                Add <code className="font-mono">semtext.js</code>.
-                Link it, or paste it inline for a document you intend to send
-                as a single file.
-              </>,
-              <>
-                Write the content with{" "}
-                <code className="font-mono">sem-*</code> elements where
-                interactivity or machine-readability pays. Ordinary HTML stays
-                ordinary HTML.
-              </>,
-            ].map((step, i) => (
-              <li
-                key={i}
-                className="rounded-xl border border-code-border bg-slateink-lift p-4 text-sm leading-relaxed text-ink-mute"
-              >
-                <span className="mr-2 font-mono text-xs text-violet-soft">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ol>
-
-          <ThemeGenerator />
-        </div>
-      </section>
-
-      {/* Surface ---------------------------------------------------------- */}
-      <section
-        id="surface"
-        aria-labelledby="surface-h"
-        className="border-b border-white/10 px-4 py-14 sm:px-6 sm:py-20"
-      >
-        <div className="mx-auto max-w-docs">
-          <SectionHead id="surface-h" eyebrow="Surface" title="Everything that ships.">
-            <p className="mt-3 leading-relaxed text-ink-mute">
-              One script and one stylesheet, plus an optional theme file.
-              Everything rides in the single{" "}
-              <code className="font-mono">semtext.js</code> — components,
-              interactivity, reading chrome, extraction and the Markdown
-              renderer — so a document needs no other assets. Measured
-              sizes live on the{" "}
-              <a
-                href="/#surface"
-                className="text-violet-soft underline-offset-4 hover:underline"
-              >
-                showcase
-              </a>
-              .
-            </p>
-          </SectionHead>
-
-          <dl className="mt-8 divide-y divide-white/5 border-y border-white/5">
-            {ARTIFACTS.map(([key, desc]) => (
-              <div
-                key={key}
-                className="grid gap-1 py-3 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-4"
-              >
-                <dt className="font-mono text-sm text-violet-soft">{key}</dt>
-                <dd className="text-sm leading-relaxed text-ink-mute">
-                  {desc}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <h3 className="mt-10 text-xl font-semibold tracking-tight text-ink">
-            The vocabulary
-          </h3>
-          <p className="mt-2 max-w-3xl leading-relaxed text-ink-mute">
-            Twenty-one element types mint records:{" "}
-            <code className="font-mono">sem-agent</code>,{" "}
-            <code className="font-mono">sem-note</code>,{" "}
-            <code className="font-mono">sem-facts</code> and{" "}
-            <code className="font-mono">sem-fact</code>,{" "}
-            <code className="font-mono">sem-details</code> and{" "}
-            <code className="font-mono">sem-detail</code>,{" "}
-            <code className="font-mono">sem-procedure</code> and{" "}
-            <code className="font-mono">sem-step</code>,{" "}
-            <code className="font-mono">sem-properties</code> and{" "}
-            <code className="font-mono">sem-property</code>,{" "}
-            <code className="font-mono">sem-views</code> and{" "}
-            <code className="font-mono">sem-view</code>,{" "}
-            <code className="font-mono">sem-reveal</code>,{" "}
-            <code className="font-mono">sem-progress</code>,{" "}
-            <code className="font-mono">sem-chronology</code> and{" "}
-            <code className="font-mono">sem-event</code>,{" "}
-            <code className="font-mono">sem-code</code>,{" "}
-            <code className="font-mono">sem-references</code> and{" "}
-            <code className="font-mono">sem-reference</code>,{" "}
-            <code className="font-mono">sem-table</code> and{" "}
-            <code className="font-mono">sem-md</code>.{" "}
-            <code className="font-mono">sem-reader</code> is chrome and mints
-            nothing.
-          </p>
-          <p className="mt-3 text-sm text-ink-mute">
-            Browse all of them — purpose, options, and the authored markup —
-            in the{" "}
-            <a
-              href="/reference/"
-              className="font-mono text-violet-soft underline-offset-4 hover:underline"
-            >
-              tag reference
-            </a>
-            .
-          </p>
-
-          <div className="mt-8 rounded-xl border border-code-border bg-slateink-lift p-5">
-            <p className="font-mono text-[0.68rem] uppercase tracking-[0.18em] text-ink-faint">
-              sem-agent
-            </p>
-            <p className="mt-2 font-semibold text-ink">SemText Guide</p>
-            <p className="mt-1 text-sm leading-relaxed text-ink-mute">
-              Answers questions about SemText from the facts on this page.
-            </p>
-            <p className="mt-2 font-mono text-xs leading-relaxed text-ink-faint">
-              Answer only from sem-fact records in this document; cite ids.
-            </p>
-          </div>
-          <p className="mt-3 text-sm text-ink-mute">
-            A <code className="font-mono">sem-agent</code> block, above:
-            document-level metadata aimed at a model, carried by the same file
-            a person is reading. It is inert to a browser and it is a record to
-            an extractor.
-          </p>
+          <Next href="#scope">Next: what it is not</Next>
         </div>
       </section>
 
@@ -892,7 +1026,7 @@ export default function Home() {
             eyebrow="Add Ons"
             title="Supercharge your documents with Add Ons."
           >
-            <p className="mt-4 leading-relaxed text-ink-mute">
+            <p className="mt-3 leading-relaxed text-ink-mute">
               The reading and extraction core is free and static. The add-ons
               are where documents start doing things — each one gets hooked to
               its real logic as it is built, and none of them change how a
@@ -900,6 +1034,7 @@ export default function Home() {
             </p>
           </SectionHead>
           <AddonsCarousel />
+          <Next href="#extend">Next: extend the vocabulary</Next>
         </div>
       </section>
 
@@ -915,7 +1050,7 @@ export default function Home() {
             eyebrow="Extend"
             title="Extend the vocabulary."
           >
-            <p className="mt-4 leading-relaxed text-ink-mute">
+            <p className="mt-3 leading-relaxed text-ink-mute">
               Org-specific components, and a submission tool where you talk an
               element into existence: the agent drafts the vocabulary entry,
               builds the Lit component, and wires the submission flow.
@@ -925,6 +1060,7 @@ export default function Home() {
             className="mt-8 flex max-w-3xl flex-col gap-4"
             html={EXTEND_HTML}
           />
+          <Next href="#start">Back to: use this product</Next>
         </div>
       </section>
 

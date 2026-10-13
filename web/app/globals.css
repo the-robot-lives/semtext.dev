@@ -25,6 +25,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* In-page links (top bar, contents, Next) land below the 4rem sticky
+     header instead of under it. */
+  scroll-padding-top: 4rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

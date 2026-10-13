@@ -192,6 +192,7 @@ export function ExampleViewer({
           filename={`${name}.html`}
           caption="authored example"
           label={`Authored ${name} example`}
+          spacing="mt-4"
         />
       </div>
     );
@@ -205,6 +206,7 @@ export function ExampleViewer({
           filename={`${name}.html`}
           caption="authored example"
           label={`Authored ${name} example`}
+          spacing="mt-4"
           actions={toggle}
         />
       </div>
@@ -213,7 +215,7 @@ export function ExampleViewer({
           page's own palette. paneRef scopes the Render enhancement to THIS
           pane only — never a second full-document pass. */}
       <figure
-        className="code-window mt-8"
+        className="code-window mt-4"
         aria-label={`${name} rendered`}
         hidden={view !== "render"}
       >

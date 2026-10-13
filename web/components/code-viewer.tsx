@@ -145,12 +145,21 @@ function tokenizeHTML(code: string): Token[][] {
  * deterministic, so the static export ships highlighted code with line
  * numbers and hydration matches with no gate.
  */
+/*
+ * Copy and Save are the reason a visitor opens this window: bordered,
+ * labelled and 28px tall so they read as controls, not as caption text.
+ */
+const ACTION_CLASSES =
+  "ml-1 inline-flex min-h-7 items-center rounded-md border border-violet-soft/50 px-2.5 py-1 font-mono text-[0.72rem] text-violet-soft hover:border-violet-soft hover:text-ink";
+
 export interface CodeViewerProps {
   code?: string;
   filename?: string;
   caption?: string;
   label?: string;
   actions?: React.ReactNode;
+  /** Top margin utility for the window; the landing keeps its mt-8. */
+  spacing?: string;
 }
 
 export function CodeViewer({
@@ -159,6 +168,7 @@ export function CodeViewer({
   caption = "minimal SemText document",
   label = "A minimal SemText document",
   actions,
+  spacing = "mt-8",
 }: CodeViewerProps) {
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "error">(
     "idle"
@@ -202,16 +212,17 @@ export function CodeViewer({
   const tokenized = tokenizeHTML(code);
 
   return (
-    <figure className="code-window mt-8" aria-label={label}>
+    <figure className={`code-window ${spacing}`} aria-label={label}>
       <div className="code-chrome">
         <span className="dot live" aria-hidden="true" />
-        <span className="flex-1">
+        <span className="min-w-0 flex-1 truncate">
           {filename} · {caption}
         </span>
         {actions}
         <button
           onClick={handleCopy}
-          className="ml-2 text-xs text-violet-soft hover:text-violet-soft hover:brightness-110"
+          type="button"
+          className={ACTION_CLASSES}
           aria-label="Copy code"
           title={copyStatus === "copied" ? "Copied!" : "Copy"}
         >
@@ -219,7 +230,8 @@ export function CodeViewer({
         </button>
         <button
           onClick={handleDownload}
-          className="ml-2 text-xs text-violet-soft hover:text-violet-soft hover:brightness-110"
+          type="button"
+          className={ACTION_CLASSES}
           aria-label={`Download ${filename}`}
           title={downloadStatus === "downloading" ? "Downloading..." : "Download"}
         >
