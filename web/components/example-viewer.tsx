@@ -12,12 +12,11 @@ import { CodeViewer, CopySaveButtons } from "@/components/code-viewer";
  * JavaScript the buttons are not in the DOM at all, so the static export
  * stays zero-JS safe and shows the highlighted source by default.
  *
- * Render lazy-loads the element's runtime chunk (bootElementRuntime): the
- * vocabulary stylesheet the layout does not carry, plus the fallback
- * bundle copied verbatim into public/semtext/ — loaded ONCE on the first
- * Render, then THIS pane is enhanced, never the document (a document pass
- * would wire every hidden example pane and mutate panes React is still
- * hydrating). Hydration can still reset the pane around boot (the hazard
+ * Render lazy-loads the element's runtime chunk: sem-* pages boot the
+ * fallback bundle (bootElementRuntime) and wire the pane explicitly;
+ * npl-* pages boot npl-lazy.js (bootNplRuntime), whose manifest scan
+ * upgrades the pane's elements in place (below). Hydration can still reset
+ * the sem pane around boot (the hazard
  * the hero window documents), so wiring is re-checked on a short
  * schedule; each re-check is a no-op once the pane's elements carry the
  * bundle's tier markers.
@@ -89,6 +88,50 @@ function bootElementRuntime(): Promise<void> {
 }
 
 /*
+ * The npl-* runtime, loaded once per page on the first Render: the same
+ * THEME_CSS pair, plus dist/npl-lazy.js copied verbatim from
+ * noizu-labs-ml/npl-enhanced-content (public/semtext/VERSION.md). The npl
+ * loader has no window handle or opt-out flag (unlike semtext-lazy) — it
+ * boots a document-wide scan the moment it executes, and a reference page's
+ * only live npl-* markup is this example's render pane, so the scan IS the
+ * pane-scoped wiring: each pane element imports its manifest chunk
+ * (npl-chunks/<tag>.js, resolved against the loader's own URL) and the Lit
+ * custom element upgrades in place. The upgrade is React-safe: the pane's
+ * innerHTML is never reconciled, and the loader's MutationObserver covers
+ * any later re-insertion. A failed chunk leaves the loader's own
+ * role="alert" note on the element and never throws here.
+ */
+let nplBootPromise: Promise<void> | null = null;
+function bootNplRuntime(): Promise<void> {
+  if (!nplBootPromise) {
+    nplBootPromise = (async () => {
+      for (const href of THEME_CSS) {
+        if (document.querySelector(`link[href="${href}"]`)) continue;
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+      }
+      // ES module: the chunks resolve against import.meta.url, which only
+      // exists in a module context. onload fires after module execution,
+      // so the document scan has run by the time this resolves; the chunk
+      // imports land whenever they land — the upgrade needs no further
+      // wiring from us.
+      await new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.type = "module";
+        script.src = "/semtext/npl-lazy.js";
+        script.onload = () => resolve();
+        script.onerror = () =>
+          reject(new Error("npl-lazy.js failed to load"));
+        document.head.appendChild(script);
+      });
+    })();
+  }
+  return nplBootPromise;
+}
+
+/*
  * K()'s handler chain, minus the two document-scoped passes:
  * enhanceAudience always re-collects sem-audiences profiles across the
  * WHOLE document (two example panes here carry the same profile ids, so
@@ -133,10 +176,12 @@ function pillClasses(active: boolean) {
 export function ExampleViewer({
   name,
   code,
+  family,
   renderable,
 }: {
   name: string;
   code: string;
+  family: "sem" | "npl";
   renderable: boolean;
 }) {
   const [js, setJs] = useState(false);
@@ -148,8 +193,10 @@ export function ExampleViewer({
   function show(next: "source" | "render") {
     setView(next);
     if (next !== "render") return;
-    bootElementRuntime()
+    const boot = family === "npl" ? bootNplRuntime : bootElementRuntime;
+    boot()
       .then(() => {
+        if (family === "npl") return; // the loader's scan wires the pane
         wirePane(paneRef.current);
         // Hydration may reset this pane around boot (the hero window's
         // hazard); each re-check is a no-op once the pane carries the

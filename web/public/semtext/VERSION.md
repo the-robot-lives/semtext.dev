@@ -55,3 +55,32 @@ the pages' other sem-* markup stays authored prose.
 
 `themes/` here is NOT overwritten by this copy and still carries the
 local contrast patch documented above — the lazy chunks need no new CSS.
+
+## NPL bundle (2026-10-13) — npl-lazy.js + npl-chunks/
+
+`npl-lazy.js`, `npl-manifest.json` and `npl-chunks/` are copied verbatim
+from the `dist/` output of `noizu-labs-ml/npl-enhanced-content`:
+
+- source branch: `develop` (commit `9e038ca`, the first state whose lazy
+  phase emits the npl namespace — `scripts/build.mjs` builds
+  `dist/npl-lazy.js`, `dist/npl-chunks/` and `dist/npl-manifest.json`
+  from `src/lit/npl/npl-*.ts`)
+- copied: 2026-10-13
+- manifest: all 20 `npl-*` components (one chunk each plus the shared
+  `npl-chunks/shared-*.js`); the site's reference surfaces 19 of them —
+  `npl-example` is a placeholder the reference deliberately omits
+
+The reference pages' npl examples (`/reference/<tag>/`) load this loader
+on the first Render (`web/components/example-viewer.tsx`,
+`bootNplRuntime`). Unlike `semtext-lazy.js` this loader exposes no
+window handle and honours no opt-out flag: it runs its document-wide
+scan the moment it executes. That is acceptable here because a reference
+page's only live `npl-*` markup is the example's render pane — the scan
+is the pane-scoped wiring. Every pane element imports its manifest chunk
+(`npl-chunks/<tag>.js`, resolved against the loader's own URL) and the
+Lit custom element upgrades in place.
+
+The sem-* artifacts above are UNCHANGED by this copy and stay pinned to
+their documented sources; do not overwrite them with develop's dist
+without re-checking `semtext-lazy.js`'s `window.__semLazyOff` /
+`SemTextLazy` surface, which the reference's sem-md example depends on.

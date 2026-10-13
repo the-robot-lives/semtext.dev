@@ -194,13 +194,17 @@ function ElementBody({ tag: t }: { tag: TagRecord }) {
           /* The example is authored HTML: it goes to the viewer raw and is
              escaped exactly once, at render (React text interpolation).
              Toggle: every SemText element whose example the fallback tier
-             renders — sem-reader renders inert and sem-md has its
-             Render/Source view above, and the NPL components have no
-             browser vocabulary. */
+             renders, and every NPL element — the npl chunks render the
+             pane (sem-reader renders inert; sem-md has its Render/Source
+             view above). */
           <ExampleViewer
             name={t.name}
             code={t.example}
-            renderable={t.family === "sem" && t.name !== "sem-reader"}
+            family={t.family}
+            renderable={
+              t.family === "npl" ||
+              (t.family === "sem" && t.name !== "sem-reader")
+            }
           />
         )
       ) : (
