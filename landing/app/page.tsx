@@ -1,3 +1,5 @@
+import IntegrationsSection from "../components/integrations/integrations-section";
+
 const SHOWCASE = "http://localhost:4173";
 const REPO = "https://github.com/noizu-labs-ml/npl-enhanced-content";
 const SPEC = `${REPO}/blob/develop/spec`;
@@ -330,6 +332,7 @@ export default function Home() {
             <a href="#reading">reading</a>
             <a href="#start">quick start</a>
             <a href="#surface">surface</a>
+            <a href="#add-ons">add-ons</a>
             <a href="#scope">scope</a>
           </nav>
 
@@ -971,6 +974,9 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {/* Add-ons / integrations ----------------------------------------- */}
+      <IntegrationsSection />
 
       {/* Scope ------------------------------------------------------------ */}
       <section
