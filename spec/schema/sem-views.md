@@ -1,6 +1,6 @@
 # Schema — `sem-views` / `sem-view`
 
-Contract per conventions.md v0.5. BDD source of truth for
+Contract per conventions.md v0.6. BDD source of truth for
 `test/e2e/sem-views.cy.js`. Changes here precede spec changes precede
 code.
 
@@ -19,11 +19,11 @@ code.
 Class-form alias (conventions Appendix A): `div.sem-views[id]` › `div.sem-view[data-name][data-active]`.
 
 - `name`: required, unique within the container, human label.
-- `active`: boolean marker on the initially-visible view; **if no view
-  carries it, the first view is active**. The shown view is tracked at
-  runtime in `data-active` (the fallback mirrors an authored `active`
-  there, then moves it on every switch); the authored attribute is never
-  rewritten.
+- `active`: modifier (conventions §2) on the initially-visible view; **if
+  no view carries it, the first view is active**. The shown view is
+  tracked at runtime in `data-active` (the fallback mirrors an authored
+  `active` there, then moves it on every switch); the authored attribute
+  is never rewritten.
 - `id`: required for deep-links (`#deploy/argocd`); `kind`, `tags` global.
 - Any content is legal inside a view — including other `sem-*` elements.
 - Exactly one view active at a time; two `active` ⇒ fallback keeps

@@ -1,6 +1,6 @@
 # Schema — `sem-table`
 
-Contract per conventions.md v0.5. BDD source of truth for
+Contract per conventions.md v0.6. BDD source of truth for
 `test/e2e/sem-table.cy.js`. Changes here precede spec changes precede code.
 
 ## Scope semantics
@@ -17,7 +17,7 @@ sorts.
 ## Authoring form
 
 ```html
-<sem-table id="t-tokens" kind="comparison" controls="sort,filter" sticky>
+<sem-table id="t-tokens" kind="comparison" sort filter sticky>
   <table>
     <caption>Token lifetimes</caption>
     <thead><tr><th scope="col">Token</th><th scope="col">Lifetime</th><th scope="col">Rotates</th></tr></thead>
@@ -29,7 +29,9 @@ sorts.
 </sem-table>
 ```
 
-Class-form alias (conventions Appendix A): `div.sem-table[data-kind][data-controls][data-sticky]` around the same
+Class-form alias (conventions Appendix A): `div.sem-table[data-kind]` with the
+modifiers as `data-sort` / `data-filter` / `data-sticky` (or the packed
+`data-controls="sort,filter"`) around the same
 `<table>`. Parameters are read as `data-<name>` first, then bare `<name>`.
 `td[data-value]` is a sort key on a plain HTML cell, not a vocabulary
 parameter — it is `data-*` in both forms.
@@ -41,9 +43,13 @@ parameter — it is `data-*` in both forms.
 - `data-value` (optional, on `<td>`): the sort key for that cell when the
   visible text is not the key (`15 min` vs `900`). Two numeric keys compare
   numerically; anything else compares as text, locale-aware.
-- `controls` (optional): comma flags from `sort`, `filter`; default
-  `sort`. Unknown flags are ignored.
-- `sticky` (boolean, optional): the header row sticks to
+- `sort`, `filter` (modifiers, optional): render the sort buttons and the
+  filter input. The control set defaults to `sort` when the element
+  carries no control spelling at all; spelling any control turns the
+  default off. The v0.5 packed spelling `controls="sort,filter"` is an
+  accepted alias with identical meaning (conventions §2); unknown words
+  in it are ignored.
+- `sticky` (modifier, optional): the header row sticks to
   the top of the scroll container. CSS only — works with scripts off.
 - `id`, `kind`, `tags`, `audience` per the global catalog. `kind="comparison"`
   — on the `sem-table` or on a plain `<table>` — additionally sticks the

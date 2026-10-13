@@ -1,6 +1,6 @@
 # Schema — `sem-note`
 
-Contract per conventions.md v0.5. BDD source of truth for
+Contract per conventions.md v0.6. BDD source of truth for
 `test/e2e/sem-note.cy.js`. Changes here precede spec changes precede code.
 
 ## Authoring form
@@ -15,7 +15,8 @@ attribute. In the tag form the body is the element's own content; the tier
 that hides a collapsed body wraps it in `.sem-note-body` first.
 
 - `variant`: `info` (default) | `warning` | `tip` | `danger`.
-- `collapsed`: boolean attr — the body is hidden behind a ten-word teaser
+- `collapsed`: modifier (conventions §2) — the body is hidden behind a
+  ten-word teaser
   (`.sem-note-summary`) that expands on click.
 - `view-as="margin"`: presentation only. On
   wide viewports the note floats right beside the prose that follows it

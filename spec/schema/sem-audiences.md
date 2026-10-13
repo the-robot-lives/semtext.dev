@@ -1,6 +1,6 @@
 # Schema — `sem-audiences` / `sem-profile` and the `audience` qualifier
 
-Contract per conventions.md v0.5 §2 (global attribute catalog). BDD source
+Contract per conventions.md v0.6 §2 (global attribute catalog). BDD source
 of truth for `test/e2e/sem-audiences.cy.js`. Changes here precede spec
 changes precede code. Closes the forward declaration in
 `spec/extraction.md` §7.

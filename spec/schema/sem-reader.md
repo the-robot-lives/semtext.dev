@@ -1,6 +1,6 @@
 # Schema — `sem-reader`
 
-Contract per conventions.md v0.5. BDD source of truth for
+Contract per conventions.md v0.6. BDD source of truth for
 `test/e2e/sem-reader.cy.js`. Changes here precede spec changes precede code.
 
 ## Scope semantics
@@ -20,16 +20,22 @@ One per document, a direct child of the root wrapper.
 ## Authoring form
 
 ```html
-<sem-reader controls="outline,progress,focus,type,color,print,audience" outline-depth="3"></sem-reader>
+<sem-reader outline progress focus type color print audience outline-depth="3"></sem-reader>
 ```
 
-Class-form alias (conventions Appendix A): `div.sem-reader[data-controls][data-outline-depth]`. Parameters are read
+Class-form alias (conventions Appendix A): `div.sem-reader` with the
+modifiers as `data-*` (`data-outline` … `data-audience`, or the packed
+`data-controls`) + `data-outline-depth`. Parameters are read
 as `data-<name>` first, then bare `<name>`.
 
-- `controls` (optional): comma flags, in any order, from `outline`,
-  `progress`, `focus`, `type`, `color`, `print`, `audience`. Default
-  `outline,progress`. Unknown flags (including `theme`, reserved for R/W3)
-  are ignored. Controls render in the **canonical order** above, not in
+- Controls: bare boolean modifiers (conventions §2), in any order, from
+  `outline`, `progress`, `focus`, `type`, `color`, `print`, `audience`.
+  The control set defaults to `outline progress` when the element carries
+  no control spelling at all; spelling any control turns the default off —
+  exactly the spelled controls render. Unknown words (including `theme`,
+  reserved for R/W3) are ignored. The v0.5 packed spelling
+  `controls="outline,progress,…"` is an accepted alias with identical
+  meaning; controls render in the **canonical order** above, not in
   attribute order.
 - `outline-depth` (optional): deepest heading level in the generated
   outline, `2`–`6`; default `3`. The outline always starts at `h2` — `h1`

@@ -1,6 +1,6 @@
 # Schema — `sem-reveal`
 
-Contract per conventions.md v0.5. BDD source of truth for
+Contract per conventions.md v0.6. BDD source of truth for
 `test/e2e/sem-reveal.cy.js`. Changes here precede spec changes
 precede code.
 
@@ -16,7 +16,8 @@ Class-form alias (conventions Appendix A): `div.sem-reveal[data-summary]`, same 
 
 - `summary`: optional label. **Fallback: first line of body (max
   60 chars) acts as summary when absent.**
-- `collapsed`: boolean attr — starts hidden (the `sem-note[collapsed]`
+- `collapsed`: modifier (conventions §2) — starts hidden (the
+  `sem-note[collapsed]`
   convention carries over). Without it the reveal starts **open**.
 - `id`, `kind`, `tags` global.
 

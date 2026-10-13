@@ -1,6 +1,6 @@
 # Schema — `sem-code`
 
-Contract per conventions.md v0.5. BDD source of truth for
+Contract per conventions.md v0.6. BDD source of truth for
 `test/e2e/sem-code.cy.js`. Changes here precede spec changes precede code.
 
 ## Scope semantics
@@ -14,7 +14,7 @@ inside `<code>` is content, never normalised.
 ## Authoring form
 
 ```html
-<sem-code id="c-rotate" lang="ts" filename="src/rotate.ts" mark="2,4-5" controls="copy,wrap">
+<sem-code id="c-rotate" lang="ts" filename="src/rotate.ts" mark="2,4-5" copy wrap>
 <pre><code>export function rotate(pair: Pair): Pair {
   const next = mint();
   retire(pair.refresh);
@@ -23,9 +23,9 @@ inside `<code>` is content, never normalised.
 </sem-code>
 ```
 
-Class-form alias (conventions Appendix A): `div.sem-code[data-lang][data-filename][data-mark][data-wrap][data-controls]`
-with the same `<pre><code>` child. Parameters are read as `data-<name>`
-first, then bare `<name>`.
+Class-form alias (conventions Appendix A): `div.sem-code[data-lang][data-filename][data-mark]`, modifiers as
+`data-copy` / `data-wrap`, with the same `<pre><code>` child. Parameters
+are read as `data-<name>` first, then bare `<name>`.
 
 - Child: **exactly one `<pre>`**, conventionally wrapping one `<code>`. The
   listing is the `<code>`'s text (the `<pre>`'s when no `<code>` is
@@ -34,9 +34,13 @@ first, then bare `<name>`.
 - `filename` (optional): provenance label.
 - `mark` (optional): emphasised lines, 1-based, comma list of numbers
   and `a-b` ranges (`2,4-5`). Out-of-range entries are ignored.
-- `wrap` (boolean, optional): start with soft-wrapped lines.
-- `controls` (optional): comma flags from `copy`, `wrap`; default
-  `copy`. Unknown flags are ignored.
+- `wrap` (modifier, optional): start with soft-wrapped lines.
+- `copy` (modifier, optional): render the copy control. The control set
+  defaults to `copy` when the element carries no control spelling at all —
+  no `copy`, no `wrap`, no packed alias. Spelling any control turns the
+  default off: exactly the spelled controls render. The v0.5 packed
+  spelling `controls="copy,wrap"` is an accepted alias with identical
+  meaning (conventions §2); unknown words in it are ignored.
 - `id`, `kind`, `tags`, `audience` per the global catalog.
 
 ## Rendered form

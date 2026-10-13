@@ -1,6 +1,6 @@
 # Schema — extraction (DOM → records → annotated text)
 
-Contract per conventions.md v0.5 §8 ("Machine-readability contract"). BDD
+Contract per conventions.md v0.6 §8 ("Machine-readability contract"). BDD
 source of truth for `test/e2e/extraction.cy.js`. Reference
 implementation: `src/extract/records.ts`. Changes here precede spec changes
 precede code.
@@ -82,9 +82,10 @@ interface SemRecord {
    `sem-reader` is chrome and mints nothing (rule 7); `sem-source` is a
    transparent wrapper and mints nothing (rule 8).
 2. **Parts are not records.** `.sem-statement`, `.sem-conclusion`,
-   `.sem-distractor`, `.sem-highlight`, `.sem-note-body`, and the
-   `.sem-agent-*` children are fields of their owning record, never entries
-   of their own.
+   `.sem-distractor`, `.sem-highlight`, `.sem-note-body`, the
+   `.sem-agent-*` children, and a `sem-reference`'s
+   `<description>` / `<note>` children are fields of their owning record,
+   never entries of their own.
 3. **The root wrapper is scope, not content.** `.sem-enhanced-document`
    delimits extraction and mints nothing. Given a `Document`, extraction
    scopes to the wrapper when present, otherwise to `<body>`. The
@@ -325,9 +326,28 @@ normalised single-line form of `source`.
 
 `sem-reference` yields `fields: { href, cite, ordinal }` — attribute
 strings (`""` when absent) and the positional 1-based ordinal — with
-`text` = the reference prose. Backlinks, the external link and the
-preview are chrome; `.sem-references-ref` on a citing anchor is a runtime
-class and is ignored.
+`text` = the reference prose. This is the v0.5 record; it is unchanged for
+a reference without rich children, in any display mode.
+
+A reference with rich children carries the extra fields, each present
+only when authored (no empty placeholders — the same rule that leaves
+`sem-event` without a `status` key unless one is written):
+
+- `name`, `link`: the attribute strings.
+- `concise`, `comprehensive`: the normalised text of the matching
+  `<description>` part.
+- `note`: the normalised text of the `<note>` part.
+
+`text` = the reference's own prose when no description part is authored;
+otherwise `comprehensive`, else `concise`. `note` never enters `text` —
+it has its own field, as a distractor is never a conclusion.
+
+The display modes (`inline` / `modal` on the container) are presentation:
+they are not extracted and change no record — the records of a references
+block are identical with no mode set, with `inline` and with `modal`
+(`spec/schema/sem-references.md`). Backlinks, the external link, the
+preview and the modal card are chrome; `.sem-references-ref` on a citing
+anchor is a runtime class and is ignored.
 
 ### `sem-properties view-as="glossary"`
 
@@ -461,7 +481,9 @@ would lose otherwise are emitted (a fact's distractors, a detail's
 highlights, a step's status, a progress element's raw value, a reveal's
 summary, a note's variant, an agent's bio and instructions, a view's name,
 an event's `when` / `until` / `status`, a code listing's `lang` and
-`filename`, a reference's `href` and `cite`, a table's `columns`);
+`filename`, a reference's `href` and `cite` plus, when authored, its
+`name`, `link`, `concise`, `comprehensive` and `note`, a table's
+`columns`);
 `text` already carries the rest. A `sem-table` additionally emits one
 indented line per row, cells joined with ` | `. `sem-code` and `sem-md` are
 the two types whose head line carries no `: text`: their `source` follows

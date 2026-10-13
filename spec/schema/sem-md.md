@@ -1,6 +1,6 @@
 # Schema — `sem-md`
 
-Contract per conventions.md v0.5. BDD source of truth for
+Contract per conventions.md v0.6. BDD source of truth for
 `test/e2e/sem-md.cy.js`. Changes here precede spec changes precede code.
 
 ## Scope semantics
@@ -22,7 +22,7 @@ raw Markdown shows as readable preformatted text with JS off).
 ## Authoring form
 
 ```html
-<sem-md id="m-lifetimes" label="Token lifetimes" controls="toggle,copy">
+<sem-md id="m-lifetimes" label="Token lifetimes" toggle copy>
   | Token   | Lifetime | Rotates |
   | :------ | -------: | :-----: |
   | access  | 15 min   | no      |
@@ -30,7 +30,8 @@ raw Markdown shows as readable preformatted text with JS off).
 </sem-md>
 ```
 
-Class-form alias (conventions Appendix A): `div.sem-md[data-label][data-view-as][data-controls]` with the same
+Class-form alias (conventions Appendix A): `div.sem-md[data-label][data-view-as]`, modifiers as `data-toggle` /
+`data-copy`, with the same
 text child. Parameters are read as `data-<name>` first, then bare `<name>`.
 
 - Content: the element's **text** is the Markdown. Authors indent freely:
@@ -43,9 +44,11 @@ text child. Parameters are read as `data-<name>` first, then bare `<name>`.
   runtime (the authored bare attribute is left alone) and extraction
   ignores it (spec/extraction.md §5c).
 - `label` (optional): a short caption rendered in the chrome.
-- `controls` (optional): comma flags from `toggle`, `copy`; default
-  both, also when the attribute is present but empty. Unknown flags are
-  ignored.
+- `toggle`, `copy` (modifiers, optional): render the `Markdown` toggle
+  and the copy button. Default both — including when no control spelling
+  is present at all and when a packed alias is present but empty. The
+  v0.5 packed spelling `controls="toggle,copy"` is an accepted alias with
+  identical meaning (conventions §2); unknown words in it are ignored.
 - `id`, `kind`, `tags`, `audience` per the global catalog.
 
 ### Markdown dialect

@@ -1,11 +1,15 @@
 # SemText — Format Spec & Conventions
 
-**DRAFT v0.5 — tag form canonical.** SemText is an XHTML vocabulary of
+**DRAFT v0.6 — tag form canonical; option sets are bare boolean modifiers.**
+SemText is an XHTML vocabulary of
 **custom elements**: `<sem-enhanced-document>`, `<sem-note variant="tip">`,
 `<sem-facts view-as="quiz">`, `<sem-fact>` with `<statement>` and
 `<conclusion>`, `<sem-step status="done">`, `<sem-property key="…">`. Element
 names say what content *is*; **attributes are attributes** (`view-as`,
-`status`, `key`, `kind`, `tags`, `controls`), never `data-*`. That is the
+`status`, `key`, `kind`, `tags`), never `data-*`; element-defined option
+sets are **bare boolean modifiers** — `<sem-table sort filter sticky>` (§2) —
+with the packed `controls="a,b,c"` string retained as an accepted alias.
+That is the
 form every example in this spec, the schemas, and the reference documents
 use, and the form every tier — theme CSS, the vanilla fallback core, the
 reading and Markdown bundles, the Lit upgrade, extraction and the JS-off
@@ -80,7 +84,7 @@ defines the interactive ones and upgrades them in place (§4 rule 2).
 <body>
 <sem-enhanced-document>
 
-  <sem-reader controls="outline,progress,focus,type,color,print,audience"></sem-reader>
+  <sem-reader outline progress focus type color print audience></sem-reader>
 
   <!-- document-level metadata: bare semantic children -->
   <agent>
@@ -137,8 +141,8 @@ Global attributes (any `sem-*` element), spelled **bare**:
 | `tags` | comma list | classification |
 | `view-as` | element-defined modes | presentation parameter (identity unchanged) |
 | `status` | `done`, `current`, `todo`, `blocked`, `pass`, `fail` | lifecycle/verdict |
-| `controls` | comma flags: `shuffle`, `filter`, `retry`, `picker` | which controls render |
-| `collapsed` | boolean | pre-collapse state |
+| `controls` | element-defined control modifiers (`shuffle`, `filter`, `retry`, `picker`, `sort`, `copy`, …) — written as bare boolean modifiers (below); `controls="a,b"` is the packed alias | which controls render |
+| `collapsed` | modifier (§2) | pre-collapse state |
 | `audience` | profile spec: `a`, `a, b`, `!a` (profiles from `sem-audiences`) | who the datum is for — **`spec/schema/sem-audiences.md`**; carried verbatim by extraction, never suppresses a record |
 | `id` | doc-unique | stable anchor, cite target — a `#id` or `#container/child` hash reaches it through any closed reveal, collapsed note, inactive view or non-current card (fallback `target`) |
 | `data-*` | free | extension point; also the **alias spelling** of every parameter above (Appendix A) |
@@ -165,6 +169,48 @@ precedence exists so extraction stays stable and the mirror is a no-op,
 not so an author can mean two things; a `sem-source` fence always shows
 the markup as authored, so a mixed element would display a parameter the
 tiers do not use.
+
+**Bare boolean modifiers.** An element-defined set of on/off options is
+written as bare words in the open tag — `<sem-table sort filter sticky>`,
+`<sem-references inline>` — canonical since v0.6. The grammar:
+
+- A bare word `w` parses as the attribute `w` with its canonical empty
+  value (`<sem-table sort>` and `sort=""` are the same markup). **Presence
+  is on; absence is off. There is no false spelling** — `data-sort="false"`
+  turns sort on like any other presence, because a modifier is read by
+  presence only and its value is ignored. A non-empty value on a modifier
+  is an authoring error, warned once; the modifier is still on.
+- **Packed alias.** The v0.5 packed string form — `controls="sort,filter"`,
+  generically `options="a,b,c"` — remains an accepted alias with identical
+  meaning: each comma-separated word turns its modifier on. Unknown words
+  in a packed list are ignored, as a bare word naming no element-defined
+  modifier is an ordinary (meaningless) attribute. Both forms may appear
+  on one element; the result is the union — well-defined, because no
+  spelling turns a modifier off. Repeating a word is harmless in meaning
+  and an authoring error in form (the HTML parser drops the duplicate).
+- **Namespaces are disjoint per element.** A word the element's schema
+  defines as a valued parameter (`value`, `label`, `variant`, …) written
+  without a value is an authoring error, not a modifier; a word defined as
+  a modifier is never read for a value. Which words an element defines as
+  modifiers is its schema's to list.
+- **Syntax, never meaning.** Whether a modifier is presentation
+  (excluded from records per extraction §5c — `sort`, `wrap`, `sticky`,
+  the `sem-references` display modes) or semantic (a field — `correct` on
+  `sem-option`) is the element schema's machine contract to declare. The
+  grammar fixes how modifiers are written and combined, not what they mean.
+- **One spelling per rule.** The tiers read both spellings from one
+  selector — `:is([sort], [data-sort])` — and need no
+  `:not([data-…])` guard: both spellings denote the same on-state, so they
+  cannot disagree the way two values of a valued parameter can (§4 rule 3).
+  The fallback core need not mirror modifiers to their `data-*` twins;
+  where a bundle keys a rule on the `data-*` spelling alone, the core
+  mirrors each authored bare modifier exactly as it mirrors valued
+  parameters (§4 rule 1).
+
+Existing modifiers under the older name "boolean attribute" — `collapsed`
+(`sem-note`, `sem-reveal`), `active` (`sem-view`), `sticky`
+(`sem-table`), `correct` (`sem-option`) — are modifiers under this
+grammar; their schemas' wording is updated as each is touched.
 
 **Runtime state** the tiers write is always `data-*` — `data-active` on
 the shown view, `data-view-as` rewritten by a `sem-source` / `sem-md`
@@ -329,7 +375,7 @@ Machine view: statement+conclusion = structured assertion.
 **sem-facts** — collection; the flagship surface.
 **Normative: `spec/schema/sem-facts.md`.**
 ```html
-<sem-facts view-as="quiz" controls="shuffle,filter">
+<sem-facts view-as="quiz" shuffle filter>
   <sem-fact>…</sem-fact>
   <sem-fact>…<sem-distractor>decoy conclusion</sem-distractor></sem-fact>
 </sem-facts>
@@ -424,7 +470,7 @@ ordinals positional. **Zero-JS element.**
 **sem-code** — verbatim listing with provenance and copy / wrap.
 **Normative: `spec/schema/sem-code.md`.**
 ```html
-<sem-code lang="ts" filename="src/rotate.ts" mark="2,4-5" controls="copy,wrap">
+<sem-code lang="ts" filename="src/rotate.ts" mark="2,4-5" copy wrap>
 <pre><code>…</code></pre>
 </sem-code>
 ```
@@ -466,7 +512,8 @@ initial mode and the toggle rewrites `data-view-as`. JS-off: the source
 reads as pre-wrapped text. Extraction keeps `source` **normalised**
 (dedented), never the rendering.
 
-**sem-references / sem-reference** — numbered citable entries.
+**sem-references / sem-reference** — numbered citable entries; rich
+reference cards.
 **Normative: `spec/schema/sem-references.md`.**
 ```html
 <p>…per use<a href="#r-rfc">[1]</a>.</p>
@@ -480,10 +527,17 @@ previews on citing anchors (`.sem-references-ref`, popover
 N"`) and an external link. Citations mint nothing; print shows `(href)`
 inside the block only.
 
+Display modes are bare boolean modifiers on the container: `inline`
+(hover/focus tooltip), `modal` (click opens a reference card); neither set
+is the numbered bibliography, unchanged. Rich children on a reference —
+`name` / `link` attributes, `<description concise>`,
+`<description comprehensive>`, `<note>` — build the card and the tooltip;
+with none authored the entry is exactly the v0.5 prose entry.
+
 **sem-reader** — reading chrome: outline, progress, focus, type, colour,
 print, audience. **Normative: `spec/schema/sem-reader.md`.**
 ```html
-<sem-reader controls="outline,progress,focus,type,color,print,audience" outline-depth="3">
+<sem-reader outline progress focus type color print audience outline-depth="3">
   <nav aria-label="Contents">…optional, used verbatim…</nav>
 </sem-reader>
 ```
@@ -499,7 +553,7 @@ rule 7). The `theme` control is R/W3.
 **sem-table** — sortable, filterable authored table.
 **Normative: `spec/schema/sem-table.md`.**
 ```html
-<sem-table controls="sort,filter" sticky>
+<sem-table sort filter sticky>
   <table><caption>…</caption><thead><tr><th scope="col">…</th></tr></thead>
   <tbody><tr><td data-value="900">15 min</td></tr></tbody></table>
 </sem-table>
@@ -544,7 +598,7 @@ Types `mc|multi|blank|match|order|tf|short`; `correct` attr canonical,
 
 - `sem-chronology` / `sem-event when` — ✅ shipped (R/W1, Tier 0 above).
 - `sem-table` — ✅ shipped (R/W2, Tier 0 above); `sem-query` deferred.
-- `sem-themes controls="picker"` — subsumed by `sem-reader`'s `theme`
+- `sem-themes picker` — subsumed by `sem-reader`'s `theme`
   control (R/W3, after Track T).
 - `sem-md` — ✅ shipped (R/W2.2, Tier 0 above): Markdown *inside* a
   SemText document. A whole-document md→SemText authoring aid remains
@@ -665,6 +719,7 @@ repo exports it, or NPL MCP consumes a schema file we publish?
 | Q4 | NPL MCP alignment ownership | we publish the schema file; MCP consumes |
 | Q5 | fallback handler scope: baseline interactivity only vs full quiz logic | full logic v1 — it's small and makes single-file form Lit-free |
 | Q6 | class-form alias lifetime: keep indefinitely, or retire once every reference document is tag-form | keep — it costs one `:is()` per rule and lets HTML generators that cannot emit custom elements participate |
+| Q7 | option sets: packed `controls="a,b,c"` string vs bare boolean modifiers | **resolved (this branch, v0.6)** — bare modifiers canonical (`<sem-table sort filter sticky>`); the packed string is an accepted alias with identical meaning (§2) |
 
 ## Appendix A — Class-form alias (v0.4 compatibility)
 
@@ -693,12 +748,12 @@ every bare child part = a `div`/`span` classed `.sem-<part>`.
 | `<sem-reveal summary>` | `div.sem-reveal[data-summary]`, `collapsed` attr |
 | `<sem-progress value label>` | `div.sem-progress[data-value][data-label]` |
 | `<sem-chronology view-as>` / `<sem-event when until status>` | `div.sem-chronology[data-view-as]` › `div.sem-event[data-when][data-until][data-status]` (+ `<time datetime>`) |
-| `<sem-code lang filename mark wrap controls>` › `<pre><code>` | `div.sem-code[data-lang][data-filename][data-mark][data-controls]` › `<pre><code>` |
-| `<sem-references kind>` / `<sem-reference id href cite>` | `div.sem-references[data-kind]` › `div.sem-reference[id][data-href][data-cite]`; citations are plain `<a href="#id">` |
+| `<sem-code lang filename mark copy wrap>` › `<pre><code>` | `div.sem-code[data-lang][data-filename][data-mark]`, modifiers as `data-copy` / `data-wrap` (or the packed `data-controls="copy,wrap"`) › `<pre><code>` |
+| `<sem-references inline modal kind>` / `<sem-reference id href cite name link>` › `<description concise>` / `<description comprehensive>` / `<note>` | `div.sem-references[data-kind]`, modes as `data-inline` / `data-modal` › `div.sem-reference[id][data-href][data-cite][data-name][data-link]` › `span.sem-reference-description[data-concise]`, `span.sem-reference-description[data-comprehensive]`, `div.sem-reference-note`; citations are plain `<a href="#id">` |
 | `<sem-source label view-as="html\|source">` › any content | `div.sem-source[data-label][data-view-as]` › any content; transparent wrapper, mints nothing |
-| `<sem-reader controls outline-depth>` › optional `<nav aria-label="Contents">` | `div.sem-reader[data-controls][data-outline-depth]` › same optional nav; chrome, mints nothing |
-| `<sem-md label view-as="rendered\|raw" controls>` › Markdown text | `div.sem-md[data-label][data-view-as][data-controls]` › Markdown text |
-| `<sem-table controls sticky>` › `<table>` | `div.sem-table[data-controls][data-sticky]` › authored `<table>` (`<th scope="col">`, `td[data-value]` sort keys) |
+| `<sem-reader outline progress focus type color print audience outline-depth>` › optional `<nav aria-label="Contents">` | `div.sem-reader` with the modifiers as `data-*` (`data-outline` … `data-audience`, or the packed `data-controls`) + `data-outline-depth` › same optional nav; chrome, mints nothing |
+| `<sem-md label view-as="rendered\|raw" toggle copy>` › Markdown text | `div.sem-md[data-label][data-view-as]`, modifiers as `data-toggle` / `data-copy` (or packed `data-controls`) › Markdown text |
+| `<sem-table sort filter sticky>` › `<table>` | `div.sem-table[data-sort][data-filter][data-sticky]` (or packed `data-controls="sort,filter"`) › authored `<table>` (`<th scope="col">`, `td[data-value]` sort keys) |
 
 Rules the alias inherits unchanged: a `data-*` parameter wins over a bare
 one on the same element (§2); the hide rules, tier markers and events are
