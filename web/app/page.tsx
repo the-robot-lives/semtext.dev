@@ -76,6 +76,9 @@ const FACTS: Array<{
   },
 ];
 
+/* Degradation section commented out (2026-10-13). Kept in source, not
+   deleted, so it can be restored; its only consumer is the Tiers section
+   below, which is commented out with it.
 const TIERS: Array<[string, string]> = [
   [
     "Tier 1 — CSS only",
@@ -90,6 +93,7 @@ const TIERS: Array<[string, string]> = [
     "When the component bundle loads, elements claim data-sem-upgraded, drop the fallback marker and take over in place. Content is never re-parented into a shadow root.",
   ],
 ];
+*/
 
 const GLOSSARY: Array<[string, React.ReactNode]> = [
   [
@@ -221,7 +225,7 @@ export default function Home() {
       {/* Hero ------------------------------------------------------------- */}
       <section className="border-b border-white/10">
         <div className="mx-auto grid max-w-docs gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.18fr)] lg:py-16">
-          <div>
+          <div className="hero-copy">
             <p className="font-mono text-xs uppercase tracking-[0.22em] text-violet-soft">
               semantic text · one XHTML file
             </p>
@@ -356,7 +360,11 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Tiers ------------------------------------------------------------ */}
+      {/* Degradation ("Tiers") section commented out (2026-10-13). Kept in
+          source, not deleted, so it can be restored. Its "On this page"
+          entry in the footer and every link that targeted #tiers are removed
+          too, so nothing points at the hidden anchor.
+
       <section
         id="tiers"
         aria-labelledby="tiers-h"
@@ -382,6 +390,7 @@ export default function Home() {
           </ol>
         </div>
       </section>
+      */}
 
       {/* Reading ---------------------------------------------------------- */}
       <section
@@ -390,16 +399,15 @@ export default function Home() {
         className="border-b border-white/10 px-4 py-14 sm:px-6 sm:py-20"
       >
         <div className="mx-auto max-w-docs">
-          <SectionHead id="reading-h" eyebrow="Reading" title="Long-form documents, with the reading affordances left in.">
+          <SectionHead id="reading-h" eyebrow="Reading" title="Long-form documents, with the reading tools built in.">
             <p className="mt-3 leading-relaxed text-ink-mute">
               The recall elements above are one use. Most documents are read,
-              not drilled, so the vocabulary also carries what a long document
-              needs: a glossary whose terms preview on hover, references with
-              backlinks, a dated chronology, listings with provenance, notes
-              that sit in the margin, content addressed to a named audience,
-              and links that reach into closed disclosures. The examples below
-              are the real content; the live affordances — hover previews,
-              sorting, the reader bar — run on the{" "}
+              not drilled. The vocabulary also carries what a long document
+              needs: a glossary with hover previews, references with backlinks,
+              a dated chronology, listings with provenance, margin notes,
+              content for a named audience, and links into closed disclosures.
+              The examples below are the real content; hover previews, sorting,
+              and the reader bar run on the{" "}
               <a
                 href="/#reading"
                 className="text-violet-soft underline-offset-4 hover:underline"

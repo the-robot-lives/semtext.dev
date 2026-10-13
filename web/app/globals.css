@@ -82,6 +82,23 @@ body {
   background-size: 28px 28px, 28px 28px, auto;
 }
 
+/* ————— Landing hero: left-hand copy sits on its own panel —————
+   The hero's left column (eyebrow, headline, body copy, CTAs, stats) reads
+   against the page's gridded background. This panel lifts it onto a
+   semi-translucent, blurred black surface so it stands out, and nudges the
+   copy a shade whiter by lifting the two text tokens it uses. Scoped to
+   .hero-copy so nothing else on the site is affected. */
+.hero-copy {
+  --ink: #f8fafc; /* a little whiter than the page default (#e2e8f0) */
+  --mute: #cbd5e1; /* and the muted body copy (#94a3b8) */
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  backdrop-filter: blur(12px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
+  padding: 1.5rem 1.6rem;
+}
+
 .brand-mark {
   display: inline-flex;
   width: 1.6rem;
