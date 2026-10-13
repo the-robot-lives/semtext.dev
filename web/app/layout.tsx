@@ -4,9 +4,9 @@ import { Footer } from "@/components/footer";
 import "./globals.css";
 
 const siteUrl = "https://semtext.dev";
-const title = "SemText — one XHTML file, in place of Markdown";
+const title = "SemText — docs people read, data models trust";
 const description =
-  "SemText: one XHTML file that models read and write instead of Markdown. Readable as text as-is; opened in a browser, the same markup becomes working web components. Part of The Robot Lives portfolio.";
+  "SemText: one XHTML file that reads like Markdown and extracts like structured data. Marked-up facts, steps and caveats give models exact records; the same file opens in a browser as interactive pages. Part of The Robot Lives portfolio.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         url: "/og.jpg",
         width: 1200,
         height: 675,
-        alt: "SemText — one XHTML file, in place of Markdown.",
+        alt: "SemText — docs people read, data models trust.",
       },
     ],
   },

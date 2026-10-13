@@ -86,7 +86,7 @@ const TIERS: Array<[string, string]> = [
     "About 7 KB of vanilla JavaScript wires flashcards, quizzes, tabs, disclosure and meters. No dependencies, no network, no build. It is the tier a file you email still has.",
   ],
   [
-    "Tier 3 — Lit components",
+    "Tier 3 — Lit web components",
     "When the component bundle loads, elements claim data-sem-upgraded, drop the fallback marker and take over in place. Content is never re-parented into a shadow root.",
   ],
 ];
@@ -226,36 +226,27 @@ export default function Home() {
               semantic text · one XHTML file
             </p>
             <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-tight text-ink sm:text-5xl">
-              One XHTML file,
+              Docs people read.
               <br />
-              in place of Markdown.
+              Data models trust.
             </h1>
             <p className="mt-5 max-w-md text-base leading-relaxed text-ink-mute sm:text-lg">
-              SemText is a semantic text format: a single XHTML file that a
-              language model reads and writes the way it reads and writes
-              Markdown today. The difference is what the text can say. A fact,
-              a step, a caveat, a distractor, a term and its definition are
-              each written as what they <em>are</em> — a class and a few
-              attributes on a plain element — so the structure is in the text
-              itself, not inferred from it.
-            </p>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-ink-mute">
-              Read it as-is. A model, a diff, a terminal, or a person with the
-              file open in an editor sees readable text in document order, with
-              every qualifier spelled out next to the thing it qualifies.
-              Nothing has to run first.
-            </p>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-ink-mute">
-              Open it in a browser and the same markup becomes working web
-              components: flashcards flip, quizzes score, tabs switch, code
-              copies, terms preview, and a reader bar tracks the outline. That
-              works in any current browser from a double-clicked file, and none
-              of it changes the text the model wrote.
+              SemText is a single XHTML file that reads like Markdown and
+              extracts like structured data: each fact, step, caveat and
+              distractor is marked as what it <em>is</em>, so language models
+              get exact records instead of guesses — and the same file opens in
+              any browser as flashcards, quizzes and tabs. No build step.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
-                href="#try"
+                href="#start"
                 className="inline-flex min-h-11 items-center bg-violet px-5 py-2 text-sm font-semibold text-white hover:brightness-110"
+              >
+                Get started
+              </a>
+              <a
+                href="#try"
+                className="inline-flex min-h-11 items-center border border-violet-soft/60 px-5 py-2 text-sm font-medium text-ink hover:border-violet-soft"
               >
                 See it work
               </a>
@@ -270,12 +261,6 @@ export default function Home() {
                 className="inline-flex min-h-11 items-center border border-code-border px-5 py-2 font-mono text-sm text-ink hover:border-violet-soft"
               >
                 Read the spec
-              </a>
-              <a
-                href="#start"
-                className="inline-flex min-h-11 items-center border border-code-border px-5 py-2 font-mono text-sm text-ink hover:border-violet-soft"
-              >
-                Get started
               </a>
             </div>
             <dl className="mt-8 grid grid-cols-2 gap-3 font-mono text-xs text-ink-mute">
@@ -329,13 +314,7 @@ export default function Home() {
                   semtext --render
                 </code>{" "}
                 — renders and loads embeds, with collapse, expand and
-                filtering for agents. Summaries can be expanded — a file is
-                effectively its own summary view — and expand with{" "}
-                <code className="font-mono">
-                  &lt;sem-view-more&gt;&lt;sem-embed data-source=&quot;./non-summary-file.semtext.html&quot;
-                  data-section=&quot;#Anchor Name&quot;&gt;&lt;/sem-view-more&gt;
-                </code>
-                .
+                filtering for agents.
               </li>
             </ul>
           </SectionHead>
@@ -350,6 +329,34 @@ export default function Home() {
               >
                 showcase
               </a>
+              .
+            </p>
+          </div>
+
+          <div className="mt-10 max-w-3xl border-t border-white/5 pt-8">
+            <h3 className="text-xl font-semibold tracking-tight text-ink">
+              The same file, every reader
+            </h3>
+            <p className="mt-3 leading-relaxed text-ink-mute">
+              Read it as-is. A model, a diff, a terminal, or a person with the
+              file open in an editor sees readable text in document order, with
+              every qualifier spelled out next to the thing it qualifies.
+              Nothing has to run first.
+            </p>
+            <p className="mt-4 leading-relaxed text-ink-mute">
+              Open it in a browser and the same markup becomes working web
+              components: flashcards flip, quizzes score, tabs switch, code
+              copies, terms preview, and a reader bar tracks the outline. That
+              works in any current browser from a double-clicked file, and none
+              of it changes the text the model wrote.
+            </p>
+            <p className="mt-4 leading-relaxed text-ink-mute">
+              Summaries can be expanded — a file is effectively its own summary
+              view — and expand with{" "}
+              <code className="font-mono">
+                &lt;sem-view-more&gt;&lt;sem-embed data-source=&quot;./non-summary-file.semtext.html&quot;
+                data-section=&quot;#Anchor Name&quot;&gt;&lt;/sem-view-more&gt;
+              </code>
               .
             </p>
           </div>
@@ -883,7 +890,7 @@ export default function Home() {
           <SectionHead
             id="addons-h"
             eyebrow="Add Ons"
-            title="Super Charge with Add Ons."
+            title="Supercharge your documents with Add Ons."
           >
             <p className="mt-4 leading-relaxed text-ink-mute">
               The reading and extraction core is free and static. The add-ons
