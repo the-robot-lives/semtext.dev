@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:bdd": "cypress run"
+    "test:bdd": "cypress run",
+    "report:run": "node scripts/report/run.mjs"
   },
   "dependencies": {
     "next": "^15.5.0",
@@ -21,6 +22,7 @@
     "autoprefixer": "^10.4.0",
     "cypress": "^15.21.1",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.64.0",
     "postcss": "^8.4.0",
     "tailwindcss": "^3.4.0",
     "typescript": "^5.7.0"

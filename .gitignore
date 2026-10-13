@@ -7,3 +7,9 @@
 _build/
 deps/
 node_modules/
+# report:run output (never committed)
+reports/
+cypress/videos/
+cypress/screenshots/
+# typescript incremental build artifacts
+*.tsbuildinfo
