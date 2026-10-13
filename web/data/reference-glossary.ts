@@ -3,10 +3,16 @@
  *
  * data/elements.json is generated (scripts/build-elements-index.mjs in
  * noizu-labs-ml/npl-enhanced-content) from spec/schema/sem-*.md and
- * spec/schema/npl/*.md — never edit that file by hand. These eight
+ * spec/schema/npl/*.md — never edit that file by hand. Eight of these
  * elements are documented in the spec (root conventions and the sem-facts
  * family) but have no schema file of their own, so the generator cannot
- * emit them.
+ * emit them; <sem-shell> (2026-10-13) is catalogued here for the same
+ * reason from the other direction — it is demo tooling, not document
+ * vocabulary, so no schema file will ever describe it. Its entry is
+ * sourced from the element's implementation
+ * (noizu-labs-ml/npl-enhanced-content src/shell/sem-shell.ts +
+ * src/terminal/sem-terminal.ts, feat/js-shell-widget) and src/terminal/
+ * PLUGINS.md, which is also its `source`.
  *
  * Their content moved verbatim from the retired /elements/ glossary page
  * (app/elements/data.ts), which was itself sourced from the spec's §5 tag
@@ -193,5 +199,68 @@ export const GLOSSARY_TAGS: TagRecord[] = [
   <sem-option correct>Authorization</sem-option>
   <sem-option>Cookie</sem-option>
 </sem-question>`,
+  },
+  {
+    name: "sem-shell",
+    family: "sem",
+    source:
+      "npl-enhanced-content src/shell/sem-shell.ts + src/terminal/PLUGINS.md (feat/js-shell-widget)",
+    summary:
+      "The SemText demo terminal: a scripted shell over the demo documents.",
+    description:
+      "The reusable <sem-terminal> core with two plugins mounted and nothing more: posix-sh (the POSIX-style commands over a virtual file system — ls, cat, bat, grep, pipes, redirects, $?) and semtext-demo (the /demo documents and the semtext/open commands). A page hands it a script and the terminal demos itself: typing, key presses, waits, notes. Whatever is authored inside the element is the zero-JS static transcript; the bundle's upgrade replaces it once. The option contract below belongs to the parent <sem-terminal>; sem-shell adds no options of its own. Ships in its own bundle (semtext-js-shell.js, global SemTextShell), not the core semtext.js.",
+    attributes: [
+      {
+        name: "script",
+        required: false,
+        type: "JSON array of playback steps",
+        allowedValues: [],
+        default: "(none — no playback)",
+        description:
+          "The terminal demos itself on open. Steps: {type: 'type', text, delayMs (default 45)} types char by char; {type: 'key', key} presses one named key; {type: 'wait', ms (default 250)} pauses; {type: 'run'} executes the typed line; {type: 'comment', text} prints a note that is not run. Escape hands the terminal to the user; the replay button restarts; prefers-reduced-motion plays the whole script at full speed.",
+      },
+      {
+        name: "plugins",
+        required: false,
+        type: "space-separated manifest URLs",
+        allowedValues: [],
+        default: "(none)",
+        description:
+          "Plugin manifest URLs to load on connect, one failure printing a stderr line and recorded without touching the others. An integrity hash rides the URL fragment (…manifest.json#sha256-<64 hex>) and is REQUIRED for absolute https sources — refused before any request without one. sem-shell mounts its two bundled plugins itself, so the attribute stays empty on it.",
+      },
+      {
+        name: "playback",
+        required: null,
+        type: "PlaybackStep[] (property)",
+        allowedValues: [],
+        default: null,
+        description:
+          "The `script` attribute's JS-value form — the steps as an array; the property wins when both are set.",
+      },
+      {
+        name: "standalone",
+        required: null,
+        type: "{files, script} (property)",
+        allowedValues: [],
+        default: null,
+        description:
+          "Files mounted onto the virtual disk and a script applied on boot — the receiving end of the `download-shell` command's standalone HTML file.",
+      },
+    ],
+    children: [],
+    example: `<sem-shell script='[
+  { "type": "comment", "text": "Where am I, what ships, and what do the documents look like?" },
+  { "type": "type", "text": "pwd", "delayMs": 40 },
+  { "type": "key", "key": "Enter" },
+  { "type": "wait", "ms": 400 },
+  { "type": "type", "text": "ls -l demo/", "delayMs": 40 },
+  { "type": "key", "key": "Enter" },
+  { "type": "wait", "ms": 400 },
+  { "type": "type", "text": "bat demo/welcome.html", "delayMs": 40 },
+  { "type": "key", "key": "Enter" },
+  { "type": "wait", "ms": 800 },
+  { "type": "type", "text": "semtext outline demo/token-rotation.html", "delayMs": 40 },
+  { "type": "key", "key": "Enter" }
+]'></sem-shell>`,
   },
 ];

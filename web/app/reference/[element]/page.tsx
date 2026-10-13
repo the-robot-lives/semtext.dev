@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DocsShell } from "@/components/docs-shell";
 import { ExampleViewer } from "@/components/example-viewer";
 import { SemMdExample } from "@/components/sem-md-example";
+import { SemShellExample } from "@/components/sem-shell-example";
 import { REFERENCE_SEM_MD_RENDERED } from "@/components/sem-md-rendered";
 import type {
   TagAttr,
@@ -190,6 +191,14 @@ function ElementBody({ tag: t }: { tag: TagRecord }) {
               chromeLabel="sem-md — the authored block, rendered"
             />
           </div>
+        ) : t.name === "sem-shell" ? (
+          /* The one example that renders a LIVE terminal: same Source /
+             Render card, but Render mounts the authored <sem-shell
+             script='…'> markup verbatim and the shell bundle upgrades it,
+             so the playback that runs is the script the Source shows. */
+          <div className="mt-5 max-w-3xl">
+            <SemShellExample name={t.name} code={t.example} />
+          </div>
         ) : (
           /* The example is authored HTML: it goes to the viewer raw and is
              escaped exactly once, at render (React text interpolation).
@@ -227,8 +236,9 @@ function ElementBody({ tag: t }: { tag: TagRecord }) {
         Generated from the normative schema files of spec v{SPEC_VERSION}
         {" "}(<code className="font-mono">spec/schema/sem-*.md</code>,{" "}
         <code className="font-mono">spec/schema/npl/*.md</code>) so the page
-        cannot drift from the spec; eight elements the schema files do not
-        cover come from the spec&apos;s tag catalog. Fields a source does not
+        cannot drift from the spec; elements the schema files do not cover
+        (the spec&apos;s tag catalog, plus the shipped interactive shell)
+        come from the hand-authored supplement. Fields a source does not
         state stay empty and the page says so.
       </p>
     </>

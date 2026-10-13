@@ -55,3 +55,25 @@ the pages' other sem-* markup stays authored prose.
 
 `themes/` here is NOT overwritten by this copy and still carries the
 local contrast patch documented above — the lazy chunks need no new CSS.
+
+## Shell bundle (2026-10-13) — semtext-js-shell.js + its css + manifest
+
+`semtext-js-shell.js`, `semtext-js-shell.css` and
+`semtext-js-shell-manifest.json` come from the `dist/` output of
+`noizu-labs-ml/npl-enhanced-content`:
+
+- source worktree: `integration/npl-preview` (commit `616b017`; the shell
+  itself is `feat/js-shell-widget`, commit `a47470a`)
+- copied: 2026-10-13
+
+The JS bundle is the standalone interactive terminal (`<sem-shell>` +
+`<sem-terminal>`, IIFE, global `SemTextShell`; both tags self-register on
+load; the demo plugin's documents are inlined, so there are no runtime
+fetches). The CSS file is the shell's block copied verbatim from that
+dist's `semtext.css`, kept as its own file on purpose: appending it to
+`themes/_vocabulary.css` would put it in the path of the theme re-copy
+that the local-patch note above warns about. The manifest is the dist's
+tag → artifact map, copied for provenance; the reference page's sem-shell
+example (`/reference/sem-shell/`) loads the bundle directly
+(`web/components/sem-shell-example.tsx`) and does not read it.
+
