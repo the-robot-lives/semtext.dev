@@ -39,7 +39,7 @@ interface Token {
   type: TokenType;
 }
 
-function tokenizeHTML(code: string): Token[][] {
+export function tokenizeHTML(code: string): Token[][] {
   const lines = code.split("\n");
   const tokenized: Token[][] = [];
 
@@ -243,8 +243,6 @@ export function CodeViewer({
   label = "A minimal SemText document",
   actions,
 }: CodeViewerProps) {
-  const tokenized = tokenizeHTML(code);
-
   return (
     <figure className="code-window mt-8" aria-label={label}>
       <div className="code-chrome">
@@ -256,55 +254,74 @@ export function CodeViewer({
         <CopySaveButtons code={code} filename={filename} />
       </div>
 
-      <div
-        className="code-content"
-        style={{
-          padding: "1rem 1.1rem 1.2rem",
-          fontFamily:
-            'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
-          fontSize: "0.8rem",
-          lineHeight: "1.65",
-          color: "var(--ink)",
-          whiteSpace: "pre-wrap",
-          wordBreak: "break-word",
-          overflowX: "auto",
-        }}
-      >
-        {tokenized.map((lineTokens, lineIdx) => (
-          <div
-            key={lineIdx}
+      <CodeLines code={code} />
+    </figure>
+  );
+}
+
+/*
+ * The highlighted, line-numbered body of a code window — shared by the
+ * landing's CodeViewer and the /reference example boxes. Pure and
+ * deterministic, so it renders identically on the server (the zero-JS
+ * export ships highlighted source) and on hydration.
+ */
+export function CodeLines({
+  code,
+  className = "code-content",
+}: {
+  code: string;
+  className?: string;
+}) {
+  const tokenized = tokenizeHTML(code);
+  return (
+    <div
+      className={className}
+      style={{
+        padding: "1rem 1.1rem 1.2rem",
+        fontFamily:
+          'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+        fontSize: "0.8rem",
+        lineHeight: "1.65",
+        color: "var(--ink)",
+        whiteSpace: "pre-wrap",
+        wordBreak: "break-word",
+        overflowX: "auto",
+      }}
+    >
+      {tokenized.map((lineTokens, lineIdx) => (
+        <div
+          key={lineIdx}
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+          }}
+        >
+          <span
+            aria-hidden="true"
             style={{
-              display: "flex",
-              alignItems: "flex-start",
+              display: "inline-block",
+              width: "2.5rem",
+              textAlign: "right",
+              marginRight: "1rem",
+              color: "var(--code-gray)",
+              userSelect: "none",
+              flexShrink: 0,
             }}
           >
-            <span
-              style={{
-                display: "inline-block",
-                width: "2.5rem",
-                textAlign: "right",
-                marginRight: "1rem",
-                color: "var(--code-gray)",
-                userSelect: "none",
-                flexShrink: 0,
-              }}
-            >
-              {lineIdx + 1}
-            </span>
-            <span>
-              {lineTokens.map((token, tokenIdx) => {
-                const className =
-                  token.type !== "default" ? `tok-${token.type}` : "";
-                return (
-                  <span key={tokenIdx} className={className}>
-                    {token.text}
-                  </span>
-                );
-              })}
-            </span>
-          </div>
-        ))}
-      </div>
-    </figure>
+            {lineIdx + 1}
+          </span>
+          <span>
+            {lineTokens.map((token, tokenIdx) => {
+              const cls = token.type !== "default" ? `tok-${token.type}` : "";
+              return (
+                <span key={tokenIdx} className={cls}>
+                  {token.text}
+                </span>
+              );
+            })}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }

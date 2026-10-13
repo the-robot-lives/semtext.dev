@@ -724,3 +724,789 @@ label.g-pill.is-active {
   color: var(--faint);
   user-select: none;
 }
+
+/* ————— /reference — index cards, element pages, example boxes ————————
+   Built only from the landing's tokens (:root above) and its existing
+   accents (violet for SemText, the tok-fn sky for NPL — the .g-kind-chrome
+   tint). The page background is the landing's body.docs-bg grid + glow. */
+
+.ref-code {
+  border: 1px solid var(--code-border);
+  border-radius: 0.3rem;
+  background: var(--code-bg);
+  padding: 0.05rem 0.3rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.82em;
+  color: var(--ink);
+}
+
+.ref-link {
+  color: var(--accent-soft);
+  text-decoration-line: underline;
+  text-decoration-color: rgba(167, 139, 250, 0.35);
+  text-underline-offset: 3px;
+}
+
+.ref-link:hover {
+  text-decoration-color: var(--accent-soft);
+}
+
+.ref-fam {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.05rem 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ref-fam-sem {
+  border: 1px solid rgba(167, 139, 250, 0.55);
+  color: var(--accent-soft);
+  background: rgba(124, 58, 237, 0.12);
+}
+
+.ref-fam-npl {
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  color: var(--tok-fn);
+  background: rgba(125, 211, 252, 0.08);
+}
+
+/* index */
+.ref-filter {
+  position: sticky;
+  top: 4rem;
+  z-index: 10;
+  margin-top: 2rem;
+  max-width: 48rem;
+  border: 1px solid var(--code-border);
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(6px);
+  padding: 0.75rem 0.9rem;
+}
+
+.ref-pill {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  border: 1px solid var(--code-border);
+  border-radius: 999px;
+  padding: 0 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--code-gray);
+}
+
+.ref-pill:hover {
+  border-color: var(--accent-soft);
+  color: var(--ink);
+}
+
+.ref-pill[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.ref-cards {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr));
+}
+
+.ref-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.55rem;
+  background: rgba(17, 24, 39, 0.72);
+  padding: 0.6rem 0.75rem 0.7rem;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.ref-card:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+  background: rgba(30, 41, 59, 0.8);
+}
+
+.ref-card[hidden] {
+  display: none;
+}
+
+.ref-card-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.ref-card:hover .ref-card-name {
+  color: var(--accent-soft);
+}
+
+.ref-card-summary {
+  font-size: 0.8rem;
+  line-height: 1.35rem;
+  color: var(--mute);
+}
+
+/* element page — sidebar */
+.ref-sidebar {
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  padding-bottom: 1rem;
+  scrollbar-width: thin;
+}
+
+.ref-toc-link {
+  gap: 0.5rem;
+  border-left: 2px solid var(--code-border);
+  border-radius: 0 0.35rem 0.35rem 0;
+}
+
+.ref-toc-link.is-active {
+  border-left-color: var(--accent);
+  color: var(--accent-soft);
+  background: rgba(124, 58, 237, 0.14);
+}
+
+.ref-toc-count {
+  min-width: 1.4rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.1);
+  padding: 0 0.4rem;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.65rem;
+  color: var(--faint);
+}
+
+.ref-el-group + .ref-el-group {
+  margin-top: 1rem;
+}
+
+.ref-el-group > summary {
+  list-style: none;
+}
+
+.ref-el-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ref-el-group > summary::before {
+  content: "▸ ";
+}
+
+.ref-el-group[open] > summary::before {
+  content: "▾ ";
+}
+
+.ref-el-link {
+  min-height: 1.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.74rem;
+}
+
+.ref-toc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
+}
+
+.ref-toc-chips a {
+  border: 1px solid var(--code-border);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.7rem;
+  color: var(--mute);
+}
+
+/* element page — sections */
+.ref-page section[id] {
+  scroll-margin-top: 5rem;
+}
+
+.ref-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem 2rem;
+}
+
+.ref-oneliner {
+  margin-top: 0.9rem;
+  max-width: 44rem;
+  font-size: 1.2rem;
+  line-height: 1.75rem;
+  color: var(--ink);
+}
+
+.ref-kicker {
+  margin-top: 1.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+}
+
+.ref-whatfor {
+  margin-top: 0.4rem;
+  max-width: 44rem;
+  font-size: 0.95rem;
+  line-height: 1.65rem;
+  color: var(--mute);
+}
+
+.ref-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 1.1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+
+.ref-slot {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--code-border);
+  border-radius: 0.75rem;
+  background-color: var(--code-bg);
+  background-position: center;
+  background-size: cover;
+}
+
+.ref-slot.is-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-image:
+    radial-gradient(ellipse at 80% 0%, rgba(124, 58, 237, 0.28), transparent 60%),
+    linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: auto, 14px 14px, 14px 14px;
+}
+
+.ref-hero-slot {
+  width: 15rem;
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+.ref-box-slot {
+  aspect-ratio: 16 / 7;
+  margin: 0 0.9rem 0.9rem;
+}
+
+.ref-slot-tag {
+  max-width: 90%;
+  border: 1px solid rgba(167, 139, 250, 0.45);
+  border-radius: 0.4rem;
+  background: rgba(11, 18, 32, 0.85);
+  padding: 0.35rem 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.8rem;
+  color: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+
+.ref-section {
+  margin-top: 3.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding-top: 1.75rem;
+}
+
+.ref-h2 {
+  position: relative;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.ref-anchor {
+  position: absolute;
+  left: -1.1rem;
+  color: var(--faint);
+  opacity: 0;
+}
+
+.ref-h2:hover .ref-anchor {
+  opacity: 1;
+}
+
+.ref-h3 {
+  margin-top: 1.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.ref-lede,
+.ref-detail,
+.ref-globals {
+  margin-top: 0.6rem;
+  max-width: 46rem;
+  font-size: 0.9rem;
+  line-height: 1.55rem;
+  color: var(--mute);
+}
+
+.ref-empty {
+  margin-top: 0.75rem;
+  max-width: 46rem;
+  border: 1px dashed var(--code-border);
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.85rem;
+  color: var(--faint);
+}
+
+.ref-source {
+  margin-top: 1.5rem;
+  max-width: 46rem;
+  font-size: 0.75rem;
+  line-height: 1.2rem;
+  color: var(--faint);
+}
+
+.ref-table-wrap {
+  margin-top: 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--code-border);
+  border-radius: 0.75rem;
+  background: rgba(11, 18, 32, 0.7);
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.85rem;
+}
+
+.ref-table thead th {
+  border-bottom: 1px solid var(--code-border);
+  padding: 0.55rem 0.9rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.ref-table tbody tr + tr {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.ref-table tbody th,
+.ref-table tbody td {
+  padding: 0.6rem 0.9rem;
+  vertical-align: top;
+}
+
+.ref-table tbody th {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ref-desc {
+  min-width: 16rem;
+  line-height: 1.45rem;
+  color: var(--mute);
+}
+
+.ref-req {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tok-num);
+}
+
+.ref-chip {
+  border: 1px solid var(--code-border);
+  border-radius: 999px;
+  padding: 0.02rem 0.45rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.72rem;
+  color: var(--ink);
+}
+
+.ref-chip.is-default {
+  border-color: rgba(167, 139, 250, 0.6);
+  color: var(--accent-soft);
+}
+
+.ref-chip.is-default::after {
+  content: " ·default";
+  color: var(--faint);
+}
+
+.ref-children {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.ref-children li {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0.55rem;
+  background: rgba(17, 24, 39, 0.72);
+  padding: 0.55rem 0.75rem;
+}
+
+.ref-child-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.ref-child-note {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  line-height: 1.3rem;
+  color: var(--mute);
+}
+
+.ref-gotchas {
+  margin-top: 0.6rem;
+  display: flex;
+  max-width: 46rem;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ref-gotchas li {
+  border-left: 2px solid var(--tok-num);
+  background: rgba(252, 211, 77, 0.05);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.86rem;
+  line-height: 1.45rem;
+  color: var(--mute);
+}
+
+/* example boxes */
+.ref-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+}
+
+.ref-section > .flex.flex-col {
+  margin-top: 1rem;
+}
+
+.ref-box {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid var(--code-border);
+  border-radius: 0.75rem;
+  background: var(--code-bg);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.ref-box.is-md {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.ref-box.is-planned {
+  border-style: dashed;
+  background: rgba(11, 18, 32, 0.6);
+  box-shadow: none;
+}
+
+.ref-box-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem 0.65rem;
+}
+
+.ref-box.is-md .ref-box-head {
+  padding: 0 0 0.6rem;
+}
+
+.ref-box-title {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.ref-box-caption {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  line-height: 1.25rem;
+  color: var(--mute);
+}
+
+.ref-box-chrome {
+  flex-wrap: wrap;
+  border-top: 1px solid var(--code-border);
+}
+
+.ref-box-actions {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.ref-action {
+  display: inline-flex;
+  min-height: 1.75rem;
+  align-items: center;
+  border: 1px solid var(--code-border);
+  border-radius: 0.35rem;
+  background: var(--bg-lift);
+  padding: 0 0.6rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ref-action:hover {
+  border-color: var(--accent-soft);
+  color: var(--accent-soft);
+}
+
+.ref-box-body {
+  max-height: 30rem;
+  overflow: auto;
+}
+
+.ref-box.is-compact .ref-box-body {
+  max-height: 22rem;
+}
+
+.ref-box-render {
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  background: rgba(15, 23, 42, 0.6);
+}
+
+.ref-render-pane {
+  padding: 1rem 1.1rem;
+  color: var(--ink);
+}
+
+.ref-preview-note {
+  padding: 0.5rem 1.1rem 0;
+  font-size: 0.7rem;
+  color: var(--faint);
+}
+
+/* ————— npl-* preview styles (Render view on NPL element pages) ————————
+   The npl Lit components are not shipped on this site; these rules lay the
+   authored markup out the way the components describe themselves in the
+   schema (cards, chips, labelled parts), using the page's tokens. Scoped
+   to .ref-npl so nothing else on the site changes. */
+
+.ref-npl {
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.ref-npl :is(npl-artifact, npl-cot, npl-critique, npl-declaration, npl-example, npl-intent, npl-mode, npl-mood, npl-thought, npl-vos) {
+  display: block;
+  margin: 0 0 0.75rem;
+  border: 1px solid var(--code-border);
+  border-left: 3px solid var(--tok-fn);
+  border-radius: 0.55rem;
+  background: var(--bg-lift);
+  padding: 0.65rem 0.85rem;
+}
+
+.ref-npl :is(npl-artifact, npl-cot, npl-critique, npl-declaration, npl-example, npl-intent, npl-mode, npl-mood, npl-thought, npl-vos):last-child {
+  margin-bottom: 0;
+}
+
+.ref-npl :is(npl-artifact, npl-cot, npl-critique, npl-declaration, npl-example, npl-intent, npl-mode, npl-mood, npl-thought, npl-vos)::before {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tok-fn);
+}
+
+.ref-npl npl-artifact::before { content: "artifact · " attr(type); }
+.ref-npl npl-artifact > title { display: block; font-weight: 600; color: var(--ink); }
+.ref-npl npl-artifact > content {
+  display: block;
+  margin-top: 0.4rem;
+  border-radius: 0.35rem;
+  background: var(--code-bg);
+  padding: 0.5rem 0.65rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.78rem;
+  white-space: pre-wrap;
+}
+
+.ref-npl npl-cot { counter-reset: npl-step; }
+.ref-npl npl-cot::before { content: "chain of thought"; }
+.ref-npl npl-cot[collapsed]::before { content: "chain of thought · collapsed"; }
+.ref-npl npl-cot > sem-step { display: block; counter-increment: npl-step; color: var(--mute); }
+.ref-npl npl-cot > sem-step::before {
+  content: counter(npl-step) ". ";
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  color: var(--faint);
+}
+.ref-npl npl-cot > [outcome] {
+  margin-top: 0.45rem;
+  border-top: 1px solid var(--code-border);
+  padding-top: 0.45rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ref-npl npl-cot > [outcome]::before { content: "→ "; color: var(--tok-fn); }
+
+.ref-npl npl-critique::before { content: "critique"; }
+.ref-npl npl-critique > :is(subject, perspective, strengths, weaknesses, verdict) { display: block; margin-top: 0.25rem; }
+.ref-npl npl-critique > :is(subject, perspective, strengths, weaknesses, verdict)::before {
+  display: inline-block;
+  min-width: 6.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.ref-npl npl-critique > subject::before { content: "subject"; }
+.ref-npl npl-critique > perspective::before { content: "perspective"; }
+.ref-npl npl-critique > strengths::before { content: "strengths"; color: var(--tok-str); }
+.ref-npl npl-critique > weaknesses::before { content: "weaknesses"; color: var(--tok-type); }
+.ref-npl npl-critique > verdict::before { content: "verdict"; color: var(--accent-soft); }
+.ref-npl npl-critique > verdict { font-weight: 600; }
+.ref-npl npl-critique item { display: inline-block; margin: 0 0.3rem 0.2rem 0; border: 1px solid var(--code-border); border-radius: 999px; padding: 0 0.5rem; font-size: 0.78rem; color: var(--mute); }
+
+.ref-npl npl-declaration::before { content: "NPL@" attr(version) " " attr(type) " " attr(extend-target); }
+
+.ref-npl npl-directive {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  border-radius: 999px;
+  background: rgba(125, 211, 252, 0.08);
+  padding: 0.2rem 0.75rem;
+  color: var(--ink);
+}
+.ref-npl npl-directive::before { content: attr(glyph) " " attr(qualifier); color: var(--tok-fn); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.72rem; }
+
+.ref-npl npl-example::before { content: "example · " attr(label); }
+
+.ref-npl npl-intent::before { content: "intent · " attr(id); }
+.ref-npl npl-intent > :is(npl-intent-overview, npl-intent-scope, npl-intent-outcomes, npl-intent-assumptions) { display: block; margin-top: 0.35rem; }
+.ref-npl npl-intent > :is(npl-intent-overview, npl-intent-scope, npl-intent-outcomes, npl-intent-assumptions)::before {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.ref-npl npl-intent > npl-intent-overview { font-weight: 600; color: var(--ink); }
+.ref-npl npl-intent > npl-intent-overview::before { content: "overview"; }
+.ref-npl npl-intent > npl-intent-scope::before { content: "scope"; }
+.ref-npl npl-intent > npl-intent-outcomes::before { content: "outcomes"; }
+.ref-npl npl-intent > npl-intent-assumptions::before { content: "assumptions"; }
+.ref-npl npl-intent ul { margin: 0; padding-left: 1.1rem; list-style: disc; color: var(--mute); }
+.ref-npl npl-intent-assumption { display: block; color: var(--mute); }
+.ref-npl npl-intent-assumption::after { content: " · " attr(confidence) attr(data-confidence); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.68rem; color: var(--tok-num); }
+
+.ref-npl npl-mode::before { content: "modes"; }
+.ref-npl npl-mode[primary]::before { content: "modes · primary"; }
+.ref-npl npl-mode > mode { display: inline-flex; margin: 0 0.35rem 0.2rem 0; border: 1px solid var(--code-border); border-radius: 999px; padding: 0.05rem 0.6rem; }
+.ref-npl npl-mode > mode::before { content: attr(type); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.74rem; color: var(--ink); }
+
+.ref-npl npl-mood::before { content: "mood · " attr(mood); font-size: 0.8rem; letter-spacing: 0.04em; text-transform: none; }
+.ref-npl npl-mood > div { color: var(--mute); }
+.ref-npl npl-mood > div::before { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.ref-npl npl-mood > .npl-mood-tone::before { content: "tone · "; }
+.ref-npl npl-mood > .npl-mood-context::before { content: "context · "; }
+.ref-npl npl-mood > .npl-mood-approach::before { content: "approach · "; }
+
+.ref-npl npl-thought::before { content: "thoughts"; }
+.ref-npl npl-thought > npl-thought {
+  display: block;
+  margin: 0.35rem 0 0;
+  border: 1px solid var(--code-border);
+  border-left-width: 1px;
+  border-radius: 1rem;
+  background: var(--bg-panel);
+  padding: 0.35rem 0.75rem;
+  color: var(--mute);
+}
+.ref-npl npl-thought > npl-thought::before { content: attr(type); margin-bottom: 0.1rem; }
+
+.ref-npl npl-vos::before { content: "vector of self · " attr(phase); }
+.ref-npl npl-vos > p { margin: 0.2rem 0 0; color: var(--mute); }
+.ref-npl npl-vos > p::before { content: attr(data-vos) " · "; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+
+/* Wired data sources keep their authored text as a bare text node beside
+   the rendered body (the reading bundle does not remove it — the /dataviz/
+   showcase shows it too). In the reference Render view only the rendered
+   body should show: zero the source's own text, restore it on the body. */
+.ref-dv-pane sem-data-source:has(> .sem-data-body) {
+  font-size: 0;
+  line-height: 0;
+  white-space: normal;
+}
+
+.ref-dv-pane sem-data-source > .sem-data-body {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}

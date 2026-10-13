@@ -47,6 +47,25 @@ export interface TagRecord {
   children: TagChild[];
   example: string;
   optionsIn?: string;
+  /*
+   * Optional, forward-compatible: extra authored examples and variants the
+   * generator may emit once the npl team adds them to the schema files.
+   * The reference pages read these first and fall back to the site's
+   * supplement (data/reference-content.ts) when they are absent.
+   */
+  examples?: TagExampleData[];
+  variants?: TagExampleData[];
+}
+
+/** One extra example or variant as elements.json may carry it. */
+export interface TagExampleData {
+  slot?: string;
+  title?: string;
+  caption?: string;
+  attribute?: string;
+  value?: string;
+  code?: string;
+  example?: string;
 }
 
 const attr = (

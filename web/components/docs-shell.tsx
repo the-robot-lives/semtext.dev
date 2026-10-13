@@ -111,9 +111,15 @@ export function DocsShell({
   sections,
   examples,
   groups,
+  sidebar,
   children,
 }: {
   active: string;
+  /**
+   * Replace the whole left column (an element page's own table of
+   * contents). The column keeps the shell's width and sticky placement.
+   */
+  sidebar?: React.ReactNode;
   /** The doc's own sections — rendered as an "On this page" anchor group. */
   sections?: Array<{ id: string; label: string }>;
   /** Optional rail beside the main column (doc listings, rendered SemText). */
@@ -134,6 +140,9 @@ export function DocsShell({
   return (
     <div className="mx-auto flex w-full max-w-docs gap-10 px-4 pb-24 pt-12 sm:px-6">
       <aside className="hidden w-52 shrink-0 lg:block">
+        {sidebar ? (
+          <div className="ref-sidebar sticky top-24">{sidebar}</div>
+        ) : (
         <nav aria-label="Docs" className="sticky top-24 flex flex-col gap-7">
           {navGroups.map((group) => (
             <div key={group.title}>
@@ -171,6 +180,7 @@ export function DocsShell({
             </div>
           )}
         </nav>
+        )}
       </aside>
       <div className="min-w-0 flex-1">{children}</div>
       {examples ? (

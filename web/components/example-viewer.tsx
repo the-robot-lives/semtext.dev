@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CodeViewer, CopySaveButtons } from "@/components/code-viewer";
+import { CodeLines, CopySaveButtons } from "@/components/code-viewer";
+import { InlineMd } from "@/components/inline-md";
+import type { RenderKind } from "@/data/reference-content";
 
 /*
- * One authored example on /reference: the code viewer (highlighting, line
- * numbers, Copy, Save) with an optional Source / Render toggle.
- *
- * The toggle follows the landing's hero-window control: the same pill
- * classes in the code chrome, revealed only after hydration — with no
+ * The /reference example box (ExampleBox, below) and the runtimes its
+ * Render view boots. Controls are revealed only after hydration — with no
  * JavaScript the buttons are not in the DOM at all, so the static export
- * stays zero-JS safe and shows the highlighted source by default.
+ * stays zero-JS safe and shows the highlighted source.
  *
  * Render lazy-loads the element's runtime chunk (bootElementRuntime): the
  * vocabulary stylesheet the layout does not carry, plus the fallback
@@ -130,113 +129,219 @@ function pillClasses(active: boolean) {
   ].join(" ");
 }
 
-export function ExampleViewer({
-  name,
+/*
+ * The data visualizer's runtime: the reading bundle the /dataviz/ showcase
+ * serves (public/dataviz/VERSION.md) plus its vocabulary sheet. Loaded once
+ * per page with __semJsOff set, so it never auto-wires the document; each
+ * Render pane is enhanced explicitly through SemTextReading.enhanceData.
+ */
+interface ReadingBundle {
+  enhanceData?: (root: Document | HTMLElement) => void;
+  enhanceDataVisualizerElement?: (el: Element) => void;
+}
+
+let readingPromise: Promise<void> | null = null;
+function bootDataViz(): Promise<void> {
+  if (!readingPromise) {
+    readingPromise = (async () => {
+      const href = "/dataviz/vocabulary.css";
+      if (!document.querySelector(`link[href="${href}"]`)) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        document.head.appendChild(link);
+      }
+      if (!(window as unknown as { SemTextReading?: unknown }).SemTextReading) {
+        window.__semJsOff = true;
+        await new Promise<void>((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "/dataviz/semtext-reading.js";
+          script.onload = () => resolve();
+          script.onerror = () =>
+            reject(new Error("semtext-reading.js failed to load"));
+          document.head.appendChild(script);
+        });
+      }
+    })();
+  }
+  return readingPromise;
+}
+
+function wireDataViz(pane: HTMLDivElement | null) {
+  const rb = (window as unknown as { SemTextReading?: ReadingBundle })
+    .SemTextReading;
+  if (!pane || !rb) return;
+  const pending = Array.from(
+    pane.querySelectorAll("sem-data-visualizer"),
+  ).filter((el) => !el.hasAttribute("data-sem-tools")); // the bundle's wired marker
+  if (pending.length === 0) return;
+  if (typeof rb.enhanceDataVisualizerElement === "function") {
+    for (const el of pending) rb.enhanceDataVisualizerElement(el);
+  } else if (typeof rb.enhanceData === "function") {
+    rb.enhanceData(pane);
+  }
+}
+
+/*
+ * One example box on a /reference element page: a title, a one-line
+ * caption, the authored source in a line-numbered code view, and — once
+ * script runs — Copy and Save on the box itself plus a Render / Source
+ * toggle where the element renders.
+ *
+ * Zero-JS: the static export carries the title, the caption and the
+ * highlighted source; the toggle and both buttons are not in the DOM at all
+ * (they need script), and the render pane stays hidden.
+ *
+ * Copy and Save always address `code` — the authored source — in both
+ * views, never the rendered DOM.
+ *
+ * Render kinds:
+ *   semtext  the fallback bundle (bootElementRuntime / wirePane above)
+ *   dataviz  the reading bundle (bootDataViz / wireDataViz)
+ *   npl      pure CSS — the site's preview styles for the npl-* display
+ *            components (globals.css, .ref-npl); the npl Lit components
+ *            are not shipped on this site, and the caption says so.
+ */
+export function ExampleBox({
+  id,
+  title,
+  caption,
   code,
-  renderable,
+  filename,
+  mimeType = "text/html",
+  render,
+  renderHtml,
+  compact = false,
 }: {
-  name: string;
+  id: string;
+  title: string;
+  caption: string;
   code: string;
-  renderable: boolean;
+  filename: string;
+  mimeType?: string;
+  render: RenderKind;
+  renderHtml?: string;
+  compact?: boolean;
 }) {
+  const renderable = render === "semtext" || render === "dataviz" || render === "npl";
   const [js, setJs] = useState(false);
   const [view, setView] = useState<"source" | "render">("source");
   const paneRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setJs(true), []);
-
   function show(next: "source" | "render") {
     setView(next);
     if (next !== "render") return;
-    bootElementRuntime()
-      .then(() => {
-        wirePane(paneRef.current);
-        // Hydration may reset this pane around boot (the hero window's
-        // hazard); each re-check is a no-op once the pane carries the
-        // bundle's tier markers.
-        for (const ms of [150, 500, 1200]) setTimeout(() => wirePane(paneRef.current), ms);
-      })
-      .catch(() => {
-        // Without the bundle the rendered view still shows every element:
-        // the vocabulary CSS hides nothing until a tier marker is set.
-      });
+    if (render === "semtext") {
+      bootElementRuntime()
+        .then(() => {
+          wirePane(paneRef.current);
+          for (const ms of [150, 500, 1200]) setTimeout(() => wirePane(paneRef.current), ms);
+        })
+        .catch(() => {
+          // Without the bundle the pane still shows every element.
+        });
+    } else if (render === "dataviz") {
+      bootDataViz()
+        .then(() => {
+          wireDataViz(paneRef.current);
+          for (const ms of [150, 500, 1200]) setTimeout(() => wireDataViz(paneRef.current), ms);
+        })
+        .catch(() => {
+          // Without the bundle the sources read as pre-wrapped text.
+        });
+    }
   }
 
-  const toggle =
-    js && renderable ? (
-      <span className="ml-2 flex items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => show("source")}
-          aria-pressed={view === "source"}
-          className={pillClasses(view === "source")}
-        >
-          Source
-        </button>
-        <button
-          type="button"
-          onClick={() => show("render")}
-          aria-pressed={view === "render"}
-          className={pillClasses(view === "render")}
-        >
-          Render
-        </button>
-      </span>
-    ) : null;
+  // After hydration: reveal the controls and open on the rendered view —
+  // the visual answer first; Source is one click away.
+  useEffect(() => {
+    setJs(true);
+    if (renderable) show("render");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  if (!renderable) {
-    return (
-      <div className="max-w-3xl">
-        <CodeViewer
-          code={code}
-          filename={`${name}.html`}
-          caption="authored example"
-          label={`Authored ${name} example`}
-        />
-      </div>
-    );
-  }
+  const headingId = `${id}-title`;
+  const paneClass =
+    render === "npl"
+      ? "ref-npl ref-render-pane"
+      : render === "dataviz"
+        ? "g-sem ref-render-pane ref-dv-pane"
+        : "g-sem ref-render-pane";
 
   return (
-    <div className="max-w-3xl">
-      <div hidden={view !== "source"}>
-        <CodeViewer
-          code={code}
-          filename={`${name}.html`}
-          caption="authored example"
-          label={`Authored ${name} example`}
-          actions={toggle}
-        />
-      </div>
-      {/* The rendered pane: data-sem-theme keys the theme's tokens,
-          data-color-mode pins the dark block so the render sits on the
-          page's own palette. paneRef scopes the Render enhancement to THIS
-          pane only — never a second full-document pass. */}
-      <figure
-        className="code-window mt-8"
-        aria-label={`${name} rendered`}
-        hidden={view !== "render"}
-      >
-        <div className="code-chrome">
-          <span className="dot live" aria-hidden="true" />
-          <span className="flex-1">
-            {name}.html · rendered
+    <figure
+      id={id}
+      className={`ref-box${compact ? " is-compact" : ""}`}
+      aria-labelledby={headingId}
+      data-view={view}
+    >
+      <figcaption className="ref-box-head">
+        <span className="min-w-0 flex-1">
+          <span id={headingId} className="ref-box-title">
+            {title}
           </span>
-          {toggle}
-          {/* Same action pair, same bar slots as the Source view's chrome:
-              Copy and Save always address the authored source. Both need
-              script, so they exist only after hydration (the pills'
-              pattern) — the static export carries neither. */}
-          {js && <CopySaveButtons code={code} filename={`${name}.html`} />}
+          <span className="ref-box-caption">
+            <InlineMd text={caption} />
+          </span>
+        </span>
+      </figcaption>
+      <div className="code-chrome ref-box-chrome">
+        <span className="dot live" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate">
+          {filename}
+          {view === "render" ? " · rendered" : ""}
+        </span>
+        {js && renderable ? (
+          <span className="flex items-center gap-1.5" role="group" aria-label="View">
+            <button
+              type="button"
+              onClick={() => show("render")}
+              aria-pressed={view === "render"}
+              className={pillClasses(view === "render")}
+            >
+              Render
+            </button>
+            <button
+              type="button"
+              onClick={() => show("source")}
+              aria-pressed={view === "source"}
+              className={pillClasses(view === "source")}
+            >
+              Source
+            </button>
+          </span>
+        ) : null}
+        {js ? (
+          <span className="ref-box-actions">
+            <CopySaveButtons
+              code={code}
+              filename={filename}
+              mimeType={mimeType}
+              buttonClassName="ref-action"
+            />
+          </span>
+        ) : null}
+      </div>
+      <div className="ref-box-body" hidden={view !== "source"}>
+        <CodeLines code={code} />
+      </div>
+      {renderable ? (
+        <div className="ref-box-body ref-box-render" hidden={view !== "render"}>
+          {render === "npl" ? (
+            <p className="ref-preview-note">
+              Preview styling — the npl-* Lit components are not shipped on
+              this site; Copy and Save give you the authored markup.
+            </p>
+          ) : null}
+          <div
+            ref={paneRef}
+            data-sem-theme="minimal-tech-light"
+            data-color-mode="dark"
+            className={paneClass}
+            dangerouslySetInnerHTML={{ __html: renderHtml ?? code }}
+          />
         </div>
-        <div
-          ref={paneRef}
-          data-sem-theme="minimal-tech-light"
-          data-color-mode="dark"
-          className="px-4 py-4 sm:px-5"
-          dangerouslySetInnerHTML={{ __html: code }}
-        />
-      </figure>
-    </div>
+      ) : null}
+    </figure>
   );
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { DocsShell } from "@/components/docs-shell";
+import { oneLiner } from "@/data/reference-content";
 import type { TagRecord } from "@/data/reference-glossary";
 import {
-  GAP_MISSING,
   NPL_TAGS,
   SEM_TAGS,
   SPEC_VERSION,
@@ -32,34 +32,45 @@ export const metadata: Metadata = {
  */
 
 /*
- * One small vanilla script, as on the landing page: the input narrows the
- * element cards and the sidebar links by tag name or summary. With no JS
- * nothing runs and the page shows every element — the static render is
- * whole.
+ * One small vanilla script, as on the landing page: the input and the
+ * family pills narrow the element cards on THIS index only (element pages
+ * carry no filter). The pills are hidden in the static HTML and revealed
+ * by the script; with no JS nothing runs and every card shows.
  */
 const FILTER_SCRIPT = `(function(){
   function ready(fn){ if(document.readyState!=="loading"){fn();}else{document.addEventListener("DOMContentLoaded",fn);} }
   ready(function(){
     var input=document.getElementById("ref-search");
     if(!input){return;}
-    var cards=document.querySelectorAll("main a[data-ref-tag]");
-    function linkTarget(a){return a.getAttribute("data-ref")||"";}
-    var links=[].slice.call(document.querySelectorAll('nav[aria-label="Docs"] a[data-ref]'));
+    var cards=[].slice.call(document.querySelectorAll("main a[data-ref-tag]"));
+    var sections=[].slice.call(document.querySelectorAll("main section[data-family]"));
+    var pills=[].slice.call(document.querySelectorAll("[data-fam-pill]"));
+    var bar=document.getElementById("ref-fam-pills");
+    if(bar){bar.hidden=false;}
+    var fam="all";
     var count=document.getElementById("ref-count");
     function apply(){
       var q=input.value.trim().toLowerCase();
       var shown=0;
       for(var i=0;i<cards.length;i++){
         var el=cards[i];
-        el.hidden=q.length>0&&el.getAttribute("data-ref").indexOf(q)===-1;
-        if(!el.hidden){shown++;}
+        var hit=(q.length===0||el.getAttribute("data-ref").indexOf(q)!==-1)&&(fam==="all"||el.getAttribute("data-family")===fam);
+        el.hidden=!hit;
+        if(hit){shown++;}
       }
-      for(var j=0;j<links.length;j++){
-        var a=links[j];
-        a.hidden=q.length>0&&linkTarget(a).indexOf(q)===-1;
+      for(var s=0;s<sections.length;s++){
+        var sec=sections[s];
+        sec.hidden=sec.querySelectorAll("a[data-ref-tag]:not([hidden])").length===0;
       }
-      if(count){count.textContent=q.length>0?shown+" of "+cards.length+" tags":"";
-        count.hidden=q.length===0;}
+      var filtering=q.length>0||fam!=="all";
+      if(count){count.textContent=filtering?(shown===0?"No element matches — try a shorter word.":shown+" of "+cards.length+" elements"):"";count.hidden=!filtering;}
+    }
+    for(var p=0;p<pills.length;p++){
+      pills[p].addEventListener("click",function(ev){
+        fam=ev.currentTarget.getAttribute("data-fam-pill");
+        for(var k=0;k<pills.length;k++){pills[k].setAttribute("aria-pressed",String(pills[k]===ev.currentTarget));}
+        apply();
+      });
     }
     input.addEventListener("input",apply);
   });
@@ -75,14 +86,14 @@ const FAMILIES: Array<{
     family: "sem",
     title: "SemText elements",
     blurb:
-      "The sem-* XHTML vocabulary — the document-shaped format every SemText consumer reads.",
+      "the sem-* vocabulary every SemText document is written in.",
     tags: SEM_TAGS,
   },
   {
     family: "npl",
     title: "NPL elements",
     blurb:
-      "The npl-* components — display renders of NPL prompt blocks (agent introspection, critique, reasoning).",
+      "display components for NPL prompt blocks: reasoning, critique, mood.",
     tags: NPL_TAGS,
   },
 ];
@@ -94,7 +105,6 @@ export default function ReferencePage() {
       key: `ref-${t.name}`,
       label: t.name,
       href: tagHref(t.name),
-      dataRef: `${t.name} ${t.summary}`.toLowerCase(),
     })),
   });
 
@@ -112,50 +122,68 @@ export default function ReferencePage() {
       <main id="main">
         <p className="g-eyebrow">Reference</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-          Every tag, on its own page
+          Every tag, one card each
         </h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-ink-mute">
-          All {SEM_TAGS.length + NPL_TAGS.length} SemText and NPL tags, each
-          with its options, children and an authored example on its own page
-          — generated from the normative schema files of spec v{SPEC_VERSION}
-          {" "}(<code className="font-mono">spec/schema/sem-*.md</code>,{" "}
-          <code className="font-mono">spec/schema/npl/*.md</code>), so the
-          pages cannot drift from the spec. Eight elements the schema files
-          do not cover come from the spec&apos;s tag catalog instead
-          (<code className="font-mono">spec/conventions.md</code>,{" "}
-          <code className="font-mono">spec/schema/sem-facts.md</code>).
-          Fields a source does not state stay empty and the element&apos;s
-          page marks them.
+          All {SEM_TAGS.length + NPL_TAGS.length} SemText and NPL elements.
+          Each page explains the element first, then lists its options and
+          children, and gives copy/paste examples you can render, copy or
+          save. Generated from the schema files of spec v{SPEC_VERSION}, so
+          the pages cannot drift from the spec.
         </p>
 
-        <div className="mt-8 max-w-3xl">
+        <div className="ref-filter">
           <label htmlFor="ref-search" className="g-nav-title">
-            Filter tags
+            Filter elements
           </label>
-          <input
-            id="ref-search"
-            type="search"
-            placeholder="Type a tag name or a summary word — e.g. quiz, chronology, agent"
-            autoComplete="off"
-            className="mt-2 w-full rounded-md border border-white/15 bg-white/5 px-3 py-2 font-mono text-sm text-ink placeholder:text-ink-faint focus:border-white/40 focus:outline-none"
-          />
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <input
+              id="ref-search"
+              type="search"
+              placeholder="Type a name or a word — quiz, timeline, agent"
+              autoComplete="off"
+              className="min-w-0 flex-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 font-mono text-sm text-ink placeholder:text-ink-faint focus:border-white/40 focus:outline-none"
+            />
+            <span id="ref-fam-pills" hidden className="flex items-center gap-1.5" role="group" aria-label="Family">
+              {[
+                ["all", "All"],
+                ["sem", "SemText"],
+                ["npl", "NPL"],
+              ].map(([v, label]) => (
+                <button
+                  key={v}
+                  type="button"
+                  data-fam-pill={v}
+                  aria-pressed={v === "all" ? "true" : "false"}
+                  className="ref-pill"
+                >
+                  {label}
+                </button>
+              ))}
+            </span>
+          </div>
           <p id="ref-count" hidden className="mt-2 text-sm text-ink-mute" aria-live="polite" />
         </div>
 
         {FAMILIES.map(({ family, title, blurb, tags }) => (
           <section
             key={family}
+            data-family={family}
             aria-labelledby={`family-${family}-h`}
-            className="mt-14"
+            className="mt-10"
           >
-            <h2
-              id={`family-${family}-h`}
-              className="text-2xl font-semibold tracking-tight text-ink"
-            >
-              {title}
-            </h2>
-            <p className="mt-3 max-w-3xl leading-relaxed text-ink-mute">{blurb}</p>
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h2
+                id={`family-${family}-h`}
+                className="text-xl font-semibold tracking-tight text-ink"
+              >
+                {title}
+              </h2>
+              <p className="text-sm text-ink-faint">
+                {tags.length} · {blurb}
+              </p>
+            </div>
+            <div className="ref-cards mt-4">
               {tags.map((t) => (
                 <TagCard key={t.name} tag={t} />
               ))}
@@ -170,37 +198,24 @@ export default function ReferencePage() {
 }
 
 function TagCard({ tag: t }: { tag: TagRecord }) {
-  const missing = GAP_MISSING.get(t.name) ?? [];
-  const gapNote = missing.includes("summary") || missing.includes("description");
-
+  const summary = oneLiner(t);
   return (
     <a
       href={tagHref(t.name)}
       data-ref-tag={t.name}
-      data-ref={`${t.name} ${t.summary}`.toLowerCase()}
-      className="group rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3.5 transition-colors hover:border-white/30 hover:bg-white/[0.06]"
+      data-family={t.family}
+      data-ref={`${t.name} ${summary} ${t.summary}`.toLowerCase()}
+      className="ref-card group"
     >
       <span className="flex items-baseline justify-between gap-2">
-        <code className="font-mono text-sm text-ink group-hover:text-white">
-          &lt;{t.name}&gt;
-        </code>
-        <span className="shrink-0 text-[0.62rem] font-normal uppercase tracking-wide text-ink-faint">
+        <code className="ref-card-name">&lt;{t.name}&gt;</code>
+        <span className={`ref-fam ref-fam-${t.family}`}>
           {t.family === "sem" ? "SemText" : "NPL"}
         </span>
       </span>
-      {t.summary ? (
-        <span className="mt-1.5 block text-sm leading-6 text-ink-mute">
-          {t.summary}
-        </span>
-      ) : gapNote ? (
-        <span className="mt-1.5 block text-sm italic leading-6 text-ink-faint">
-          No summary stated — the schema file marks the gap.
-        </span>
-      ) : (
-        <span className="mt-1.5 block text-sm italic leading-6 text-ink-faint">
-          See the element&apos;s page.
-        </span>
-      )}
+      <span className="ref-card-summary">
+        {summary || "See the element\u2019s page."}
+      </span>
     </a>
   );
 }
