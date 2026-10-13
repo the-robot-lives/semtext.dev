@@ -1,0 +1,85 @@
+# SemText sem-chronology timeline view — Direction A "Slate Console"
+# Subject: dated-event timeline rail over the dark grid.
+schema: '0.4'
+id: reference-sem-chronology
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+
+prompt:
+  text: |
+    Dark-mode UI mockup of a horizontal timeline view, wide 16:9, flat
+    technical illustration (screenshot-like, not 3D). Dark slate navy
+    background (#0F172A) with a barely visible thin grid and a faint violet
+    radial glow upper-left. A single horizontal timeline rail crosses the
+    middle of the frame: a thin violet line (#7C3AED) that brightens toward a
+    glowing soft-violet (#A78BFA) node at the right third — the current event —
+    with a soft violet halo. Six evenly spaced circular nodes sit on the rail:
+    past nodes are hollow with slate hairline outlines, one mid node is filled
+    muted violet, the highlighted node glows. Small squared event cards in dark
+    slate (#1E293B) with hairline borders attach to the nodes, alternating
+    above and below the rail, connected by short thin slate stems; each card
+    holds two or three abstract placeholder bars suggesting a dated event, plus
+    a tiny violet tick-block where the date would sit (a short mono-style bar,
+    not digits). One small amber (#FCD34D) status dot sits on a single card
+    corner and one green (#86EFAC) dot on another, suggesting lifecycle status.
+    Under the rail, small hairline tick marks suggest an axis. All copy is
+    abstract placeholder bars — strictly no letters, digits, or words anywhere.
+    Squared geometry, hairline borders, calm spacing, deep soft shadows.
+  negative: legible text, letters, numbers, dates, words, watermark, logo,
+    light mode, white cards, rounded corners, 3D, people, photorealism,
+    winding serpentine path, clock icons
+  style: flat dark-mode product UI illustration, squared corners, hairline
+    borders, slate and violet palette, one glowing current-event node as
+    focal point
+
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1440
+    height: 810
+    aspect_ratio: '16:9'
+
+requirements:
+  subject: one horizontal violet rail with six nodes, alternating event cards,
+    right-third node glowing as current
+  palette: slate navy background, slate cards, hairline borders, violet rail,
+    one amber and one green status dot
+  composition: rail horizontal through center, cards alternating above/below,
+    generous margins
+  do:
+    - keep exactly one rail and six nodes
+    - suggest dates with short violet tick-bars, not digits
+  dont:
+    - any legible text, digits, or logos
+    - a second timeline or spiral path
+
+eval:
+  pass_threshold: 0.7
+  required_pass:
+    - rail_readable
+  criteria:
+    rail_readable:
+      weight: 3
+      description: Clear horizontal timeline with nodes and alternating event
+        cards, one highlighted current node
+      fail_signals:
+        - rail unreadable or missing nodes
+        - cards all on one side overlapping
+    theme_fidelity:
+      weight: 2
+      description: Dark slate + violet, squared hairline panels, flat style
+      fail_signals:
+        - light theme
+        - glossy 3D look
+        - clock or calendar clip-art
+  reject_if:
+    - any legible text, letters, digits, watermark, or logo
+    - multiple timelines or a chaotic node layout
+
+tags:
+  - semtext
+  - reference
+  - sem-chronology

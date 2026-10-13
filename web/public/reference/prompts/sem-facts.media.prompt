@@ -1,0 +1,81 @@
+# SemText sem-facts flashcard view — Direction A "Slate Console"
+# Subject: flashcard self-test UI over the dark grid.
+schema: '0.4'
+id: reference-sem-facts
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+
+prompt:
+  text: |
+    Dark-mode UI mockup of a flashcard study view, wide 16:9, flat technical
+    illustration (screenshot-like, not 3D). Dark slate navy background (#0F172A)
+    with a barely visible thin grid and a faint violet radial glow upper-left.
+    Centered composition: one large flashcard — squared-corner dark slate panel
+    (#1E293B) with a thin slate hairline border and a deep soft shadow — split
+    into two stacked zones by a hairline divider; the upper zone holds a few
+    horizontal placeholder bars of varying width suggesting a statement, the
+    lower zone holds softer, slightly indented placeholder bars suggesting a
+    conclusion, tinted pale violet (#A78BFA) at low intensity. Behind the card,
+    two more identical cards fan out slightly rotated and dimmed, deck-style,
+    to the right. Below the front card: a row of five small progress dots, the
+    third filled bright violet (#7C3AED) with a soft glow, the rest hollow with
+    slate outlines. One small outlined chip at the card's bottom edge tinted
+    muted rose (#FDA4AF) suggesting a rejected-distractor. All copy is abstract
+    placeholder bars — strictly no letters, digits, or words anywhere. Squared
+    geometry, hairline borders, restrained violet accent, calm and spacious.
+  negative: legible text, letters, numbers, words, watermark, logo, light mode,
+    white cards, rounded corners, 3D perspective, skeuomorphism, paper texture,
+    hands, people, photorealism
+  style: flat dark-mode product UI illustration, squared corners, hairline
+    borders, slate and violet palette, deck-of-cards depth cue
+
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1440
+    height: 810
+    aspect_ratio: '16:9'
+
+requirements:
+  subject: one front flashcard panel with statement/conclusion placeholder zones,
+    fanned dimmed cards behind, violet progress dots below
+  palette: slate navy background, slate panel, hairline borders, violet accent,
+    one muted rose chip
+  composition: front card centered, deck fan to the right, dots bottom-center
+  do:
+    - suggest all copy with abstract placeholder bars
+    - keep the deck depth cue subtle
+  dont:
+    - any legible text, digits, or logos
+    - more than three cards
+
+eval:
+  pass_threshold: 0.7
+  required_pass:
+    - flashcard_readable
+  criteria:
+    flashcard_readable:
+      weight: 3
+      description: Front card with two stacked placeholder zones reads as a
+        statement/conclusion flashcard with progress dots
+      fail_signals:
+        - card unreadable as a flashcard
+        - missing progress dots
+        - cluttered layout
+    theme_fidelity:
+      weight: 2
+      description: Dark slate + violet, squared hairline panels, flat style
+      fail_signals:
+        - light theme or white paper cards
+        - glossy 3D look
+  reject_if:
+    - any legible text, letters, digits, watermark, or logo
+    - more than three cards or extra floating UI
+
+tags:
+  - semtext
+  - reference
+  - sem-facts

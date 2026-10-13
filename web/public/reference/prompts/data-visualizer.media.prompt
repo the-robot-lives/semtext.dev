@@ -1,0 +1,85 @@
+# SemText data-visualizer hero — Direction A "Slate Console"
+# Subject: chart + table linked by a declarative join, in a dark window mockup.
+schema: '0.4'
+id: reference-data-visualizer
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+
+prompt:
+  text: |
+    Dark-mode UI mockup of a data tool window, wide 16:9, flat technical
+    illustration style (looks like a screenshot of a real product, not 3D).
+    One centered app window: deep slate panel (#1E293B) with a thin slate
+    hairline border, squared corners, a minimal top chrome bar with three tiny
+    pill toggle buttons, floating over a dark slate navy background (#0F172A)
+    with a barely visible thin grid and a faint violet radial glow in the
+    upper-left. Inside the window, two views sit side by side: on the left a
+    clean bar chart with violet bars (#7C3AED, one highlighted bar in soft
+    violet #A78BFA) over hairline axis lines with small tick marks; on the
+    right a compact data table of squared rows, alternating near-black (#0B1220)
+    and dark slate row fills, thin slate gridlines, one key column tinted
+    violet. The chart and table are linked by a glowing violet join: thin
+    violet connector lines flow out of the tinted key column and out of the
+    chart's highlighted bar and converge on a small violet diamond join node
+    floating between the two views, with a soft violet glow around it. A few
+    tiny sky-blue (#7DD3FC), green (#86EFAC) and amber (#FCD34D) accent dots
+    as data points. Table cell contents are abstract placeholder bars and
+    blocks of different widths — strictly no letters, digits, or words anywhere.
+    Restrained lighting, deep soft shadow under the window.
+  negative: legible text, letters, numbers, words, watermark, logo, light mode,
+    white background, rounded iOS cards, 3D render, isometric, people, hands,
+    photorealism, cluttered dashboard with many panels
+  style: flat dark-mode product UI illustration, squared corners, hairline
+    borders, slate and violet palette, one glowing join node as focal point
+
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1440
+    height: 810
+    aspect_ratio: '16:9'
+
+requirements:
+  subject: one dark window containing a bar chart and a data table joined by a
+    glowing violet connector to a small diamond join node
+  palette: slate navy background, slate panel, hairline slate borders, violet
+    accent, tiny sky/green/amber data accents
+  composition: window centered with breathing room; chart left, table right,
+    join node between them
+  do:
+    - keep exactly one window, two views, one join node
+    - suggest all copy with abstract placeholder bars
+  dont:
+    - any legible text, digits, or logos
+    - extra windows, popups, or panels
+
+eval:
+  pass_threshold: 0.7
+  required_pass:
+    - join_readable
+  criteria:
+    join_readable:
+      weight: 3
+      description: Chart and table are clearly linked by violet connectors
+        meeting at a visible join node
+      fail_signals:
+        - connectors missing or crossing chaotically
+        - chart and table unrelated
+    theme_fidelity:
+      weight: 3
+      description: Dark slate + violet, squared hairline panels, flat style
+      fail_signals:
+        - light theme or white cards
+        - glassy 3D render look
+        - foreign accent colors like orange gradients
+  reject_if:
+    - any legible text, letters, digits, watermark, or logo
+    - multiple competing windows or a busy dashboard
+
+tags:
+  - semtext
+  - reference
+  - data-visualizer

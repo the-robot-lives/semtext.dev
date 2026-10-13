@@ -1,0 +1,91 @@
+# SemText npl-agent card — Direction A "Slate Console"
+# Subject: structured agent-declaration card (intent / assumptions / outcomes
+# sections) as a reference-page component mockup.
+# NOTE: no `npl-agent` element exists in the branch's spec data (npl family =
+# artifact, cot, critique, declaration, directive, example, intent, mode, mood,
+# thought, vos); this mockup renders the family's declaration-card look.
+schema: '0.4'
+id: reference-npl-agent
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+
+prompt:
+  text: |
+    Dark-mode UI mockup of a single structured agent-declaration card, wide
+    16:9, flat technical illustration (screenshot-like, not 3D). Dark slate
+    navy background (#0F172A) with a barely visible thin grid and a faint
+    violet radial glow upper-left. One centered card, portrait-leaning, in
+    dark slate (#1E293B) with a thin slate hairline border, squared corners,
+    deep soft shadow. Card anatomy, top to bottom: a compact header row with
+    a small solid violet (#7C3AED) squared badge containing an abstract
+    geometric glyph (three joined nodes, not a letter), followed by two short
+    placeholder bars for a title (one wide pale bar, one narrow dim bar);
+    then three sections separated by hairline dividers, each section opening
+    with a small solid soft-violet (#A78BFA) horizontal bar used as an
+    abstract section label — plain filled rectangles of clearly different
+    lengths (short, medium, long), never typography — each followed by two or
+    three muted slate placeholder lines. The three label rectangles must not
+    turn into words. Bottom row: two small status pills with
+    hairline outlines — one tinted soft violet, one tinted muted green
+    (#86EFAC) with a tiny dot. A thin violet left edge accent runs down the
+    card's left border. All copy is abstract placeholder bars — strictly no
+    letters, digits, or words anywhere. Calm, spacious, restrained.
+  negative: legible text, letters, numbers, words, section titles, captions,
+    typography, watermark, logo, avatar
+    photo, face, robot character, light mode, white cards, rounded corners,
+    3D, photorealism, multiple cards
+  style: flat dark-mode product UI illustration, squared corners, hairline
+    borders, slate and violet palette, document-card composition
+
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1440
+    height: 810
+    aspect_ratio: '16:9'
+
+requirements:
+  subject: one declaration card with violet glyph badge, three sections each
+    labelled by a solid violet rectangle of a different length, two status
+    pills, violet left edge accent
+  palette: slate navy background, slate card, hairline borders, violet accent,
+    one green pill tint
+  composition: card centered with generous margin, clear top-to-bottom
+    section rhythm
+  do:
+    - keep exactly one card
+    - differentiate the three section labels by bar width
+  dont:
+    - any legible text, digits, or logos
+    - faces, avatars, robot mascots
+
+eval:
+  pass_threshold: 0.7
+  required_pass:
+    - card_structure
+  criteria:
+    card_structure:
+      weight: 3
+      description: Header with badge, three divided sections, bottom pills all
+        read clearly
+      fail_signals:
+        - sections blur together
+        - missing pills or badge
+        - card cropped
+    theme_fidelity:
+      weight: 2
+      description: Dark slate + violet, squared hairline panel, flat style
+      fail_signals:
+        - light theme
+        - glossy 3D look
+  reject_if:
+    - any legible text, letters, digits, words, watermark, or logo
+    - faces, avatars, or more than one card
+
+tags:
+  - semtext
+  - reference
+  - npl-agent

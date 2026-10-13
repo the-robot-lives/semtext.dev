@@ -1,0 +1,70 @@
+# SemText reference page background — Direction A "Slate Console"
+# Subject: seamless page background, no UI panels, no text.
+schema: '0.4'
+id: reference-background
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+
+prompt:
+  text: |
+    Seamless dark website background plate, wide 16:9. Deep slate navy field
+    (#0F172A) overlaid with a very subtle technical grid of thin hairline squares
+    (roughly 28px pitch, slate lines at about 5 percent opacity, like faint graph
+    paper). A single soft violet radial glow (#7C3AED at low opacity) breathes in
+    from the upper-left corner, fading to nothing by mid-frame; the lower-right
+    stays nearly pure dark slate. Completely empty and calm — no UI panels, no
+    cards, no windows, no objects, no vignette objects, no noise texture, no
+    letters or digits or words, no watermark, no logo. Flat and clean, suitable
+    as a repeating page backdrop behind dark-mode documentation content.
+  negative: text, letters, numbers, words, watermark, logo, UI panels, cards,
+    windows, charts, people, faces, lens flare, heavy gradients, bright colors,
+    noise, grain, photograph
+  style: flat minimal dark-mode technical background, hairline grid, restrained
+    violet accent, squared geometry
+
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1600
+    height: 900
+    aspect_ratio: '16:9'
+
+requirements:
+  subject: empty dark slate background with faint grid and one violet upper-left glow
+  palette: slate navy #0F172A, hairline slate lines, violet #7C3AED glow only
+  composition: even, calm, edges tile-friendly, brightest corner upper-left
+  do:
+    - keep grid barely visible
+    - keep large areas of unbroken dark field
+  dont:
+    - any legible text or symbols
+    - any objects or panels
+
+eval:
+  pass_threshold: 0.7
+  criteria:
+    palette_fidelity:
+      weight: 3
+      description: Slate navy field with violet glow, no foreign hues
+      fail_signals:
+        - blue-black pure black field
+        - magenta or pink glow
+        - visible banding
+    subtlety:
+      weight: 3
+      description: Grid and glow are subtle, background stays calm
+      fail_signals:
+        - grid dominates the frame
+        - glow blows out to white
+        - busy texture
+  reject_if:
+    - any legible text, letters, digits, watermark, or logo
+    - any objects, panels, or figures
+
+tags:
+  - semtext
+  - reference
+  - background
