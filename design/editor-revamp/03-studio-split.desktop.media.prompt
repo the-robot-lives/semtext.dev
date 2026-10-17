@@ -11,28 +11,36 @@ model: gemini-2.5-flash-image
 prompt:
   text: |
     High-fidelity flat UI design mockup of a two-pane authoring studio for structured
-    XHTML, 16:10 desktop, dark from edge to edge. A slim top toolbar: document name
-    "deploy-checklist.sem.html" in monospace left; a three-segment Visual / Code / Split
-    switch centered with Split active in violet; quiet Insert / Export / Open buttons on
-    the right; no hero text, no page title.
+    XHTML, 16:10 desktop, dark from edge to edge with no outer margin. A slim top
+    toolbar: document name "deploy-checklist.sem.html" in monospace left; a three-segment
+    Visual / Code / Split switch centered with Split active in violet; quiet Insert /
+    Export / Open buttons on the right; no hero text, no page title, no macOS traffic
+    light window buttons.
     Far left: a very thin vertical icon rail (~48px) with four small neutral icons
     (structure outline, blocks, assets, settings); the structure icon is active and shows
     a narrow flyout listing structural blocks only: "Note — info", "Facts", "Steps".
-    Left half of the work area: the rendered document on a #1e293b panel — an info
-    callout card with violet left edge and INFO tag, a four-chip facts strip, and a
-    numbered three-item step list with readable short sentences.
+    Left half of the work area: the rendered document on a #1e293b panel, every block
+    FILLED with real content — an info callout card with violet left edge, INFO tag and
+    one readable sentence about rollbacks; a four-chip facts strip with values (Image
+    sha-3f2a1c9, Chart 0.4.2, Cluster noizu, Region fsn1); a numbered three-item step
+    list with complete short sentences.
     Right half: the source pane in the SAME dark theme — near-black #0b1220 surface with
-    line numbers in muted slate and syntax-highlighted XHTML: tag names in soft violet,
-    attribute names in sky blue, attribute strings in soft green; one line carries a
-    subtle row tint and a linked-cursor marker that visually pairs it with the info card
-    on the left (selection sync).
+    sequential line numbers 1,2,3… down the gutter and literal XHTML markup, real
+    angle-bracket tags spelled correctly: <sem-note variant="info">, <sem-facts>,
+    <sem-step>, <p> — tag names in soft violet, attribute names in sky blue, attribute
+    strings in soft green; only about a dozen SHORT lines of generously sized, clearly
+    legible markup fill the top of the pane — sparse, never dense — with a clean
+    sequential 1,2,3… gutter; one line carries a subtle row tint and a linked-cursor
+    marker that visually pairs it with the info card on the left (selection sync).
     Under the code pane, a slim docked problems bar: a small green check and text
     "parsed OK · 0 issues" in muted slate.
     Style: flat modern developer tool, hairline borders between panes, disciplined 8px
     spacing, one restrained violet accent, crisp legible labels, straight-on view,
     nothing cropped.
-  negative: light theme, white code pane, photograph, 3D render, watermark, browser
-    chrome, stacked vertical panes, rainbow gradients, cartoon, sketch, cropped edges
+  negative: light theme, white code pane, macOS traffic light buttons, empty skeleton
+    placeholder bars, garbled or pseudo-JavaScript code, stacked vertical panes,
+    photograph, 3D render, watermark, browser chrome, rainbow gradients, cartoon,
+    sketch, cropped edges
 output:
   formats:
     - format: png

@@ -21,11 +21,18 @@ prompt:
     small slate text with tiny chevrons: "Note — info", "Facts", "Step 1 — Build images",
     "Step 2 — Bump chart tag", "Step 3 — Sync + smoke test"; inline formatting like
     paragraphs and bold is NOT listed — structure only.
-    (3) center canvas: a rendered document on a slightly lifted panel — an info callout
-    card with a violet left edge and a small INFO tag, a facts strip of four compact stat
-    chips (Image sha-3f2a1c9 / Chart 0.4.2 / Cluster noizu / Region fsn1), and a numbered
-    three-item step list with short readable sentences; comfortable reading typography in
-    light slate on deep navy.
+    (3) center canvas: the work area is ONE edge-to-edge Split view filling the full
+    viewport height between toolbar and status bar — left half is the rendered document
+    on a #1e293b panel: an info callout card with a violet left edge and a small INFO
+    tag carrying one readable sentence, a facts strip of four compact stat chips
+    (Image sha-3f2a1c9 / Chart 0.4.2 / Cluster noizu / Region fsn1), and a numbered
+    three-item step list with short readable sentences; right half of the center area is
+    the source pane at the same full height — near-black #0b1220 with sequential line
+    numbers 1,2,3… and literal angle-bracket XHTML tags in syntax color, e.g.
+    <sem-note variant="info">, <sem-facts>, <sem-step> — tag names soft violet,
+    attribute names sky blue, strings soft green. NO floating window cards, NO empty
+    margins around any panel, NO dead dark space — every region is a full-height
+    hairline-bordered pane.
     (4) right inspector panel ~280px titled "sem-note — Properties" with labeled form
     fields: variant as a select showing "info", a title text field, a collapsed checkbox,
     and one muted "Advanced" row.
@@ -35,8 +42,9 @@ prompt:
     Style: flat modern SaaS interface, crisp 1px hairline borders, disciplined 8px-grid
     spacing, restrained single accent, sharp and legible throughout, straight-on view,
     nothing cropped.
-  negative: light theme, white panels, photograph, 3D render, watermark, browser chrome,
-    taskbar, rainbow gradients, cartoon, sketch, cropped edges, cluttered fake text walls
+  negative: light theme, white panels, floating app window cards, large empty margins
+    around panels, photograph, 3D render, watermark, browser chrome, taskbar, rainbow
+    gradients, cartoon, sketch, cropped edges, cluttered fake text walls
 output:
   formats:
     - format: png
