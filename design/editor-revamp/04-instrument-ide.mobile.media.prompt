@@ -1,0 +1,68 @@
+# Direction 1 (recommended) — mobile variant of "Instrument"
+# Portrait 9:16. Outline collapses into a drawer, inspector becomes a bottom sheet,
+# mode switch stays one thumb-reachable segmented row. Touch targets >= 44px.
+schema: "0.4"
+id: semtext-editor-direction-01-instrument-mobile
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+prompt:
+  text: |
+    High-fidelity flat UI design mockup of the same dark structured-document editor
+    collapsed for a tall 9:16 phone screen, shown straight-on filling the frame. Top:
+    a compact app bar — back chevron, truncated document name
+    "deploy-checklist.se…" in monospace, and a "..." overflow menu. Directly below, one
+    full-width three-segment Visual / Code / Split control with Visual active in violet,
+    sized for thumbs. The document canvas fills the middle: an info callout card with a
+    violet left edge and INFO tag, the facts chips wrapped two-by-two (Image sha-3f2a1c9,
+    Chart 0.4.2, Cluster noizu, Region fsn1), and a numbered three-item step list with
+    short readable sentences. One block is active: a bottom sheet inspector slides up
+    over the lower third, titled "sem-note — Properties", showing a variant select set
+    to "info" and a title field, over a dimmed scrim of the document behind it. A small
+    round violet floating action button with a "+" sits bottom-right above the sheet,
+    and a slim one-line status strip at the very bottom reads "parsed OK · Saved 16:42".
+    Style: flat modern mobile app UI, generous 44px+ touch targets, hairline borders,
+    disciplined spacing, single violet accent, crisp legible labels, nothing cropped.
+  negative: light theme, white panels, photograph, 3D render, watermark, device bezel
+    brand logos, desktop layout, rainbow gradients, cartoon, sketch, cropped edges
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1080
+    height: 1920
+    aspect_ratio: "9:16"
+eval:
+  pass_threshold: 0.7
+  required_pass: [layout_fidelity, palette_fidelity]
+  criteria:
+    layout_fidelity:
+      weight: 3
+      description: >
+        Portrait mobile shell: compact app bar, one thumb-scale segmented mode row,
+        full-bleed document canvas, bottom-sheet properties inspector, floating +,
+        slim status strip. No side rails, no desktop three-panel layout.
+      fail_signals:
+        - desktop side panels squeezed into the phone frame
+        - inspector rendered as a full-screen page
+    palette_fidelity:
+      weight: 2
+      description: >
+        #0f172a background, #1e293b surfaces, #e2e8f0 text, #94a3b8 secondary, violet
+        #7c3aed accent only.
+      fail_signals:
+        - light theme surfaces
+        - multiple saturated accent colors
+    ui_realism:
+      weight: 2
+      description: >
+        Plausible short document content and labels; touch targets read as finger-sized.
+      fail_signals:
+        - dense unreadable micro-text
+        - toy-like rendering
+  reject_if:
+    - watermark
+    - photographic or 3D render style
+    - light theme
+tags: [semtext, editor, ux-direction, mobile, recommended]

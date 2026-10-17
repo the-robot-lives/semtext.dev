@@ -1,0 +1,57 @@
+# Direction 1 (recommended) — OG / share hero variant
+# 1200x630 (1.91:1). The Instrument editor as a floating card with headline space kept
+# clear on the left third; real copy gets composited in code later, not generated.
+schema: "0.4"
+id: semtext-editor-direction-01-instrument-og
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+prompt:
+  text: |
+    Wide 1200x630 Open Graph hero for a developer documentation editor. Deep navy
+    #0f172a background with a very subtle grid texture and one soft violet glow low in
+    the frame. In the right two-thirds, the editor's IDE-style interface appears as a
+    crisp floating card in gentle perspective (5-8 degrees), showing its three-panel
+    layout in miniature: slim toolbar, narrow outline rail, rendered document with an
+    info callout and step list, dark near-black source pane on the right, thin status
+    bar — all surfaces dark slate with light slate text and a single violet accent; the
+    UI text inside the card is tiny and suggestive, not meant to be read. The left third
+    of the image stays intentionally empty as clean dark negative space for a headline
+    to be composited later — no text, no logo, no watermark anywhere on the image.
+    Style: flat modern product illustration, premium and restrained, sharp card edges
+    with a soft ambient shadow, cinematic low-key lighting, no photographic elements.
+  negative: text, headline, logo, watermark, light theme, photograph, 3D cartoon render,
+    busy background, rainbow gradients, cropped card, clutter
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1200
+    height: 630
+    aspect_ratio: "1.91:1"
+eval:
+  pass_threshold: 0.7
+  required_pass: [composition, brand_fidelity]
+  criteria:
+    composition:
+      weight: 3
+      description: >
+        Editor card occupies the right two-thirds in light perspective; left third is
+        clean empty dark space; card fully inside frame with breathing room.
+      fail_signals:
+        - card cropped by image edges
+        - text or logo baked into the image
+        - centered busy composition with no headline space
+    brand_fidelity:
+      weight: 2
+      description: >
+        Dark slate palette (#0f172a, #1e293b), single violet #7c3aed accent glow, flat
+        premium product-illustration feel matching the semtext.dev brand.
+      fail_signals:
+        - light or washed-out palette
+        - multiple accent hues
+  reject_if:
+    - embedded text, watermark, or logo
+    - photographic style
+tags: [semtext, editor, og, hero, recommended]

@@ -1,0 +1,77 @@
+# Direction 3 — "Studio Split": two-up authoring studio
+# Desktop 16:10. Keeps today's structure, fixes its failures: persistent side-by-side
+# visual+source BOTH theme-matched dark, thin icon rail instead of the 250px outline,
+# docked problems bar. Least disruptive; best for authors who live in both spellings.
+schema: "0.4"
+id: semtext-editor-direction-03-studio-split-desktop
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+prompt:
+  text: |
+    High-fidelity flat UI design mockup of a two-pane authoring studio for structured
+    XHTML, 16:10 desktop, dark from edge to edge. A slim top toolbar: document name
+    "deploy-checklist.sem.html" in monospace left; a three-segment Visual / Code / Split
+    switch centered with Split active in violet; quiet Insert / Export / Open buttons on
+    the right; no hero text, no page title.
+    Far left: a very thin vertical icon rail (~48px) with four small neutral icons
+    (structure outline, blocks, assets, settings); the structure icon is active and shows
+    a narrow flyout listing structural blocks only: "Note — info", "Facts", "Steps".
+    Left half of the work area: the rendered document on a #1e293b panel — an info
+    callout card with violet left edge and INFO tag, a four-chip facts strip, and a
+    numbered three-item step list with readable short sentences.
+    Right half: the source pane in the SAME dark theme — near-black #0b1220 surface with
+    line numbers in muted slate and syntax-highlighted XHTML: tag names in soft violet,
+    attribute names in sky blue, attribute strings in soft green; one line carries a
+    subtle row tint and a linked-cursor marker that visually pairs it with the info card
+    on the left (selection sync).
+    Under the code pane, a slim docked problems bar: a small green check and text
+    "parsed OK · 0 issues" in muted slate.
+    Style: flat modern developer tool, hairline borders between panes, disciplined 8px
+    spacing, one restrained violet accent, crisp legible labels, straight-on view,
+    nothing cropped.
+  negative: light theme, white code pane, photograph, 3D render, watermark, browser
+    chrome, stacked vertical panes, rainbow gradients, cartoon, sketch, cropped edges
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1600
+    height: 1000
+    aspect_ratio: "16:10"
+eval:
+  pass_threshold: 0.7
+  required_pass: [layout_fidelity, palette_fidelity]
+  criteria:
+    layout_fidelity:
+      weight: 3
+      description: >
+        True side-by-side split: rendered document left, dark source pane right (never
+        stacked, never white), thin icon rail + small outline flyout on the far left,
+        slim toolbar on top, docked problems bar under the code pane.
+      fail_signals:
+        - code pane below the visual pane (stacked)
+        - white or light code surface
+        - a wide 250px permanent outline panel
+    palette_fidelity:
+      weight: 2
+      description: >
+        #0f172a chrome, #1e293b canvas panel, #0b1220 code surface, #e2e8f0 / #94a3b8
+        text, violet #7c3aed single accent; code tokens violet/sky/green on dark.
+      fail_signals:
+        - mixed light and dark panes
+        - garish syntax rainbow
+    ui_realism:
+      weight: 2
+      description: >
+        Plausible XHTML source fragments (sem-note, sem-facts, sem-step tags) and a
+        matching rendered doc; labels short and realistic.
+      fail_signals:
+        - gibberish source code strings
+        - unreadable mangled text everywhere
+  reject_if:
+    - watermark
+    - photographic or 3D render style
+    - light theme
+tags: [semtext, editor, ux-direction, desktop, split-view]

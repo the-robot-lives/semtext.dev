@@ -1,0 +1,74 @@
+# Direction 2 — "Ink": focused Notion-like block editor
+# Desktop 16:10. Doc-first: one prose column, no permanent rails, slash-first
+# insertion, selection bubble, popover properties. Lowest learning curve; mobile-friendly.
+schema: "0.4"
+id: semtext-editor-direction-02-ink-blocks-desktop
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+prompt:
+  text: |
+    High-fidelity flat UI design mockup of a calm dark-mode block editor for structured
+    XHTML documents, 16:10 desktop. One centered prose column about 46rem wide on a deep
+    navy canvas — generous whitespace, whisper-quiet chrome, no permanent side panels.
+    Above the column floats a single slim header row: document name
+    "deploy-checklist.sem.html" in monospace on the left; a compact three-segment
+    Visual / Code / Split switch in the middle with Visual active; a "..." overflow menu
+    on the right. No hero, no page title block, no marketing copy.
+    The document column contains, top to bottom: an info note card with a faint violet
+    tint, a small INFO tag and one readable sentence about rollbacks; a paragraph of
+    realistic documentation prose; a facts block rendered as four small inline chips
+    (Image sha-3f2a1c9, Chart 0.4.2, Cluster noizu, Region fsn1); a numbered three-item
+    step list, each row with a subtle six-dot drag handle at its left margin. One
+    paragraph block is selected with a soft violet outline and a small floating bubble
+    toolbar above it showing B, I, code and link glyphs plus a "+ Insert" chip. On the
+    empty line below the list, a faint "+" block handle sits at the left margin with a
+    small "/" hint chip beside the caret, suggesting slash-command insertion.
+    Style: Notion-like restraint on a dark canvas — hairline #334155 borders, soft card
+    lift on the note card only, everything else flat; comfortable reading typography;
+    crisp and legible; straight-on view, nothing cropped.
+  negative: light theme, white background, photograph, 3D render, watermark, browser
+    chrome, side panels, dashboard grids, rainbow gradients, cartoon, sketch, cropped edges
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1600
+    height: 1000
+    aspect_ratio: "16:10"
+eval:
+  pass_threshold: 0.7
+  required_pass: [layout_fidelity, palette_fidelity]
+  criteria:
+    layout_fidelity:
+      weight: 3
+      description: >
+        Single centered prose column on a dark canvas; one slim floating header; block
+        affordances (drag handle, + handle, bubble toolbar) present; NO permanent left
+        outline rail, NO right inspector, NO marketing hero.
+      fail_signals:
+        - three-panel IDE layout instead of one column
+        - large hero heading above the tool
+        - visible clutter of toolbars at multiple edges
+    palette_fidelity:
+      weight: 2
+      description: >
+        #0f172a canvas, #111827 card lift, #e2e8f0 ink, #94a3b8 secondary, soft violet
+        #a78bfa used sparingly for selection and the note tint.
+      fail_signals:
+        - light or white surfaces
+        - saturated multicolor accents
+    ui_realism:
+      weight: 2
+      description: >
+        Plausible document content (info note, facts chips, steps) with mostly readable
+        short text; reads like a real focused writing tool.
+      fail_signals:
+        - gibberish text walls
+        - toy-like or sketchy rendering
+  reject_if:
+    - watermark
+    - photographic or 3D render style
+    - light theme
+tags: [semtext, editor, ux-direction, desktop, block-editor]

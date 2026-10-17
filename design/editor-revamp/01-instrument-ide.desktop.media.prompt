@@ -1,0 +1,81 @@
+# Direction 1 — "Instrument" (RECOMMENDED): full-viewport IDE shell
+# Desktop 16:10. Fold-in for the SemText /editor revamp plan (ux-1, 2026-10-17).
+# Kills the marketing hero; the tool IS the page. Outline = semantic blocks only;
+# contextual inspector docked right; theme-matched dark split; persistent status bar.
+schema: "0.4"
+id: semtext-editor-direction-01-instrument-desktop
+type: image
+quality: high
+service: gemini
+model: gemini-2.5-flash-image
+prompt:
+  text: |
+    High-fidelity flat UI design mockup of a professional dark-mode structured-document
+    editor filling the entire 16:10 desktop viewport like an IDE instrument panel — the
+    tool is the page, no marketing hero, no browser chrome. Layout, left to right:
+    (1) slim top toolbar ~48px spanning full width: left side shows the document name
+    "deploy-checklist.sem.html" in monospace with a small amber unsaved dot; center holds
+    a three-segment mode switch labelled Visual / Code / Split with Split active in violet;
+    right side has three quiet icon+label buttons: Insert, Export, Open.
+    (2) narrow left outline rail ~230px titled OUTLINE listing only structural blocks in
+    small slate text with tiny chevrons: "Note — info", "Facts", "Step 1 — Build images",
+    "Step 2 — Bump chart tag", "Step 3 — Sync + smoke test"; inline formatting like
+    paragraphs and bold is NOT listed — structure only.
+    (3) center canvas: a rendered document on a slightly lifted panel — an info callout
+    card with a violet left edge and a small INFO tag, a facts strip of four compact stat
+    chips (Image sha-3f2a1c9 / Chart 0.4.2 / Cluster noizu / Region fsn1), and a numbered
+    three-item step list with short readable sentences; comfortable reading typography in
+    light slate on deep navy.
+    (4) right inspector panel ~280px titled "sem-note — Properties" with labeled form
+    fields: variant as a select showing "info", a title text field, a collapsed checkbox,
+    and one muted "Advanced" row.
+    (5) a 24px bottom status bar: "Split · 312 words · parsed OK · Saved 16:42".
+    Between the canvas halves, the right code pane is the SAME dark theme — near-black
+    #0b1220 with subtle syntax color, never white.
+    Style: flat modern SaaS interface, crisp 1px hairline borders, disciplined 8px-grid
+    spacing, restrained single accent, sharp and legible throughout, straight-on view,
+    nothing cropped.
+  negative: light theme, white panels, photograph, 3D render, watermark, browser chrome,
+    taskbar, rainbow gradients, cartoon, sketch, cropped edges, cluttered fake text walls
+output:
+  formats:
+    - format: png
+  dimensions:
+    width: 1600
+    height: 1000
+    aspect_ratio: "16:10"
+eval:
+  pass_threshold: 0.7
+  required_pass: [layout_fidelity, palette_fidelity]
+  criteria:
+    layout_fidelity:
+      weight: 3
+      description: >
+        Full-viewport app shell: one slim toolbar, left outline rail of structural blocks
+        only, center document canvas, right properties inspector, thin bottom status bar.
+        No marketing hero section anywhere.
+      fail_signals:
+        - a large page title/hero paragraph above the tool
+        - code pane rendered as a light/white block
+        - missing status bar or inspector
+    palette_fidelity:
+      weight: 2
+      description: >
+        Dark slate system: #0f172a background, #1e293b panels, #e2e8f0 text, #94a3b8
+        secondary text, single violet #7c3aed accent on active mode/selection/primary.
+      fail_signals:
+        - predominantly white or light-gray surfaces
+        - more than one loud accent hue
+    ui_realism:
+      weight: 2
+      description: >
+        Reads as a real working editor screenshot-like mockup: plausible short UI labels
+        and document content (info note, facts chips, steps), not lorem walls or gibberish.
+      fail_signals:
+        - long gibberish paragraph walls
+        - cartoonish icons or toy-like rendering
+  reject_if:
+    - watermark
+    - photographic or 3D render style
+    - light theme
+tags: [semtext, editor, ux-direction, desktop, recommended]
