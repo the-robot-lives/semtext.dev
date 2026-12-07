@@ -1,0 +1,10 @@
+# project-management index — semtext.dev
+# Seed stub (birth wave C, 2026-11-12). Current content source:
+#   npl-enhanced-content/project-management/  (nested copy in this repo)
+team: sem
+lead: sem-pm-1
+room: foreman-semtext
+sections:
+  personas: npl-enhanced-content/project-management/personas/
+  user-stories: npl-enhanced-content/project-management/user-stories/
+  roadmap: null # to be seeded by sem-pm-1
