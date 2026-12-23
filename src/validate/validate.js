@@ -485,6 +485,49 @@ export function validateSource(source, schema, { filename = '<input>' } = {}) {
     }
   }
 
+  // -- id drift (in-document fragment references) ---------------------
+  // Every authored a[href^="#"] and every sem-see-also section/component
+  // target must resolve in the SAME document — a plain id for sections,
+  // an id or a sem-component[tag=…] card for component references.
+  // Anything else drifts silently: the link renders, the target never
+  // appears. Warning severity (the doc may legitimately be a fragment of
+  // a larger site); deep-link grammar and documented demo hrefs exempt.
+  const ids = new Set(
+    [...doc.querySelectorAll('[id]')].map((el) => el.getAttribute('id'))
+  );
+  const cardTags = new Set(
+    [...doc.querySelectorAll('sem-component[tag], .sem-component[data-sem-component-tag]')].map((el) =>
+      (el.getAttribute('tag') || el.getAttribute('data-sem-component-tag') || '').toLowerCase()
+    )
+  );
+  const driftCfg = x.document.idDrift || {};
+  const skipHrefs = new Set(driftCfg.skipHrefs || []);
+  const drift = (value, line, what) => {
+    if (!value || value === '#') return;
+    if (skipHrefs.has(value)) return;
+    const frag = value.startsWith('#') ? value.slice(1) : value;
+    if (frag.includes('=') || frag.includes('&')) return;
+    const candidate = frag.includes('/') ? frag.slice(frag.lastIndexOf('/') + 1) : frag;
+    if (candidate && !ids.has(candidate)) {
+      push(driftCfg.severity || 'warning', 'id-drift', `${what} points at "#${frag}" but no element in this document carries that id`, line);
+    }
+  };
+  for (const a of doc.querySelectorAll('a[href^="#"]')) {
+    drift(a.getAttribute('href'), lines.get(a), 'link');
+  }
+  for (const el of doc.querySelectorAll('sem-see-also, .sem-see-also')) {
+    const kind = (el.getAttribute('reference') || el.getAttribute('data-reference') || 'section').toLowerCase();
+    const target = (el.getAttribute('target') || el.getAttribute('data-target') || '').trim();
+    if (!target) continue;
+    if (kind === 'file') continue; // files resolve outside the document
+    if (kind === 'component') {
+      if (cardTags.has(target.toLowerCase())) continue;
+      drift(target, lines.get(el), `<sem-see-also reference="component">`);
+      continue;
+    }
+    drift(target, lines.get(el), `<sem-see-also reference="${kind}">`);
+  }
+
   return { diagnostics: diagnostics.sort((a, b) => a.line - b.line) };
 }
 

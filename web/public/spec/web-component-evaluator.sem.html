@@ -49,6 +49,7 @@ Grading measures one web component against eight weighted dimensions: API clarit
 <h2 id="how">How grading works</h2>
 A run grades exactly one component (located by its tag in the evaluated repo's <code>components/manifest.yaml</code>) on exactly one branch slice, through exactly one venue. The evaluator reads the component's source, its examples and demo pages, its test files (unit, cypress/e2e), and its docs; every non-obvious score cites file:line evidence in <code>findings</code>.
 The eight dimension sections below each carry a <code>&lt;sem-rubric&gt;</code> with the dimension's weight as its <code>max-score</code>, and the criteria as <code>&lt;sem-eval kind="criterion"&gt;</code> rows. Score each dimension against its criteria, then sum.
+The total-to-grade step is <sem-see-also reference="section" target="#bands">the band table</sem-see-also>; the machine-checkable output contract is <sem-see-also reference="section" target="#fragment">the review fragment schema</sem-see-also>.
 <sem-note variant="warning" id="exclusion">Vendored exclusion: the vendored tailwind-plus UI dependency is out of scope for every run — never graded, never cited as evidence, never a reason to deduct theming, packaging, or convention points. Grade the components the program owns, not the vendored kit.</sem-note>
 </sem-section>
 
@@ -162,7 +163,15 @@ Field rules: <code>grade</code> is the band from the #bands table for the intege
 </sem-section>
 
 <sem-section kind="example">
-<h2 id="rendering">Manifest and review rendering</h2>
+<h2 id="rendering">Inventory, manifest and review rendering</h2>
+The inventory being graded renders as <code>&lt;sem-component&gt;</code> cards — one per manifest entry, the manifest vocabulary (tag, file, status, labels) as attributes and the graded description as the authored record. Graders and harvest scripts read the cards like any record; cross-references into the inventory are <code>&lt;sem-see-also&gt;</code> entries with hover previews and modals:
+<sem-component id="c-waitlist" tag="noizu-waitlist" name="Waitlist" source="src/components/waitlist/noizu-waitlist.ts" type="web-component" status="live" labels="form">
+Lightweight waitlist form: email capture, Infisical-backed provisioning, ArgoCD deploy hook. Graded against dimensions 1-8 of this rubric.
+</sem-component>
+<sem-component id="c-telemetry" tag="noizu-client-telemetry" name="Client telemetry" source="src/components/client-telemetry/noizu-client-telemetry.ts" type="web-component" status="live" labels="telemetry">
+Browser telemetry flush: batched beacons, session-scoped queue, no PII in the payload.
+</sem-component>
+<p>Cross-reference into the inventory: <sem-see-also reference="component" target="noizu-waitlist">the waitlist card</sem-see-also> previews on hover and opens the full card in a modal; the raw inventory format stays <sem-see-also reference="file" target="components/manifest.yaml" preview="file">components/manifest.yaml</sem-see-also>.</p>
 The evaluated repo's <code>components/manifest.yaml</code> (the inventory being graded) and the accumulated <code>review.yaml</code> fragments are themselves data — render them as tables with a <code>&lt;sem-data-source&gt;</code> pair inside one <code>&lt;sem-data-visualizer&gt;</code>. The example below carries the real shapes: the manifest slice (tag, file, cy hooks, events) and the review fragments (tag, run, venue, grade, score), with a view and a query over the reviews:
 <sem-data-visualizer id="dv-review-store">
 <sem-data-source data-name="component-manifest" data-format="yaml" data-views="summary=tag,file,cy_prefix;all=*" data-view="summary">
@@ -211,7 +220,7 @@ A fragment's <code>branch</code> names the slice that was actually checked out a
 <h3>Scope edges</h3>
 <sem-list>
 - Grade only components listed in the evaluated repo's components/manifest.yaml; a tag absent from the manifest is not a valid grading target.
-- The vendored tailwind-plus dependency is out of scope entirely (see the #exclusion note).
+- The vendored tailwind-plus dependency is out of scope entirely — <sem-see-also reference="section" target="#exclusion">the vendored-exclusion contract</sem-see-also>.
 - One run, one component, one branch, one venue, one fragment — never batch multiple tags into a single fragment.
 </sem-list>
 </sem-section>

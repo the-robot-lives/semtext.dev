@@ -66,7 +66,7 @@
     | **Sequences &amp; progress** | `sem-chronology` / `sem-event`, `sem-procedure` / `sem-step`, `sem-progress` | Ordered, status-annotated content -- timelines, procedures and completion meters |
     | **Interactive containers** | `sem-workflow` / `sem-step`, `sem-site-tree` / `node`, `sem-file-tree` / `node` | Steps with gate/check/if-no branches, and site/file trees (structured or text-authored) with collapse, filter and find |
     | **Agent-kit records** | `agent-kit-issue` / `-epic` / `-bug` / `-user-story` / `-task` / `-sub-task`, `agent-kit-ticket-ref`, `agent-kit-user-persona` / `agent-kit-agent-persona`, `agent-kit-acceptance-criteria` / `agent-kit-criterion`, `agent-kit-custom-assert`, `agent-kit-board`, `agent-kit-organization` / `agent-kit-project`, `agent-kit-chatroom`, `agent-kit-asset` / `agent-kit-artifact` / `agent-kit-review`, `agent-kit-test-suite` / `agent-kit-test-case` / `agent-kit-cypress` / `agent-kit-cucumber` | Project-tracking records over cached snapshots -- tickets, personas, criteria, boards, chat logs, media and test results; `livePolicy: never`, JS-off == JS-on |
-    | **Definitions &amp; citations** | `sem-properties` / `sem-property`, `sem-references` / `sem-reference`, `sem-tag-def` / `sem-tag-attr`, `sem-api-call` / `sem-api-param` | Closed key/value assertions, the numbered works the prose cites, and the reference-definition cards that document a vocabulary's tags and an API's endpoints |
+    | **Definitions &amp; citations** | `sem-properties` / `sem-property`, `sem-references` / `sem-reference`, `sem-tag-def` / `sem-tag-attr`, `sem-api-call` / `sem-api-param`, `sem-component`, `sem-see-also` | Closed key/value assertions, the numbered works the prose cites, the reference-definition cards that document a vocabulary's tags and an API's endpoints, and the related-reference affordances (component-inventory cards, see-also links with preview/modal) |
     | **NPL** | `npl-agent`, `npl-directive`, `npl-section`, `npl-rubric`, `npl-critique`, `npl-declaration`, `npl-example`, `npl-flag` / `npl-flags`, `npl-hormones`, `npl-mindread`, `npl-mode`, `npl-mood`, `npl-poa`, `npl-ref`, `npl-thought`, `npl-vos`, `npl-artifact`, `npl-cot`, `npl-intent` | NPL prompt-engineering elements; loaded by `npl.js` / `npl-lazy.js` on top of the SemText core |
   </sem-md>
 
@@ -346,6 +346,54 @@
   <code>name</code>/<code>method</code>/<code>endpoint</code>/<code>status</code> and one <code>sem-api-param</code> row per
   parameter (<code>in</code> = query | header | body | response). Class form
   mirrors on <code>data-*</code> aliases, like every container above.</p>
+
+  <!-- sem-component ------------------------------------------------------ -->
+  <h4 id="e-component">sem-component -- component-inventory card</h4>
+  <p><strong>Normative: <a href="#r-sem-component">spec/schema/sem-component.md</a>.</strong>
+  One entry of a component registry (tag, name, source, type, status,
+  labels -- the <code>components/manifest.yaml</code> vocabulary) with the
+  description as authored children. Cards read like any record: graders
+  build the inventory from the attributes, readers get a card with head
+  and meta chrome.</p>
+  <sem-code id="c-component" lang="html"><pre><code>&lt;sem-component id="c-waitlist" tag="noizu-waitlist" name="Waitlist"
+  source="src/components/waitlist/noizu-waitlist.ts"
+  type="web-component" status="live" labels="form"&gt;
+  Lightweight waitlist form: email capture, Infisical-backed
+  provisioning, ArgoCD deploy hook.
+&lt;/sem-component&gt;</code></pre></sem-code>
+  <p><code>tag</code> is required and doubles as the <code>sem-see-also</code>
+  <code>reference="component"</code> lookup key (mirrored to
+  <code>data-sem-component-tag</code> for class-form parity);
+  <code>status</code> takes <code>planned | wip | live | deprecated</code>;
+  <code>labels</code> is a flaglist (comma- or space-separated). The
+  upgrade prepends the head (<code>.sem-component-head</code>) and appends
+  the meta (<code>.sem-component-meta</code>), both
+  <code>data-sem-chrome</code>, without moving the authored DOM; JS-off the
+  authored children are the whole record. Headless: every visual knob a
+  <code>--sem-component-*</code> variable.</p>
+
+  <!-- sem-see-also ------------------------------------------------------- -->
+  <h4 id="e-see-also">sem-see-also -- related-reference affordance</h4>
+  <p><strong>Normative: <a href="#r-sem-see-also">spec/schema/sem-see-also.md</a>.</strong>
+  One related target -- a section of this document, a component card, or a
+  file -- rendered as a link with a hover preview, a click-to-modal clone,
+  and a View-all-in-a-new-tab escape hatch. Deep link
+  <code>#ref=&lt;id&gt;</code> opens a named see-also's modal directly.</p>
+  <sem-code id="c-see-also" lang="html"><pre><code>&lt;sem-see-also reference="section" target="#bands"&gt;
+  Score-to-grade bands -- the table the total maps through.
+&lt;/sem-see-also&gt;
+&lt;sem-see-also reference="component" target="noizu-waitlist"&gt;the waitlist card&lt;/sem-see-also&gt;
+&lt;sem-see-also reference="file" target="src/reading/see-also.ts" preview="file"&gt;wiring&lt;/sem-see-also&gt;</code></pre></sem-code>
+  <p><code>reference</code> takes <code>section | component | file</code>
+  (default <code>section</code>); <code>target</code> is required --
+  an id/<code>#id</code>, a component tag, or a file path, cross-checked
+  against the document by the validator's id-drift warning;
+  <code>preview</code> takes <code>tldr | file</code> (default
+  <code>tldr</code>); <code>insert-as</code> takes <code>link | inline</code>
+  (default <code>link</code>); <code>href</code> overrides the resolved URL.
+  Hover/focus opens the shared popover; click opens the shared modal shell
+  (a clone -- ids stripped, the document never moves); the authored
+  children are the label and the JS-off record.</p>
 
   <!-- sem-reveal --------------------------------------------------------- -->
   <h4 id="e-reveal">sem-reveal -- Q&rarr;A disclosure, hidden until the reader acts</h4>
@@ -771,6 +819,8 @@ themes/
     | `&lt;sem-chronology view-as&gt;` / `&lt;sem-event when until status&gt;` | `div.sem-chronology[data-view-as]` &gt; `div.sem-event[data-when][data-until][data-status]` (+ `&lt;time datetime&gt;`) |
     | `&lt;sem-code lang filename mark wrap controls&gt;` &gt; `&lt;pre&gt;&lt;code&gt;` | `div.sem-code[data-lang][data-filename][data-mark][data-controls]` &gt; `&lt;pre&gt;&lt;code&gt;` |
     | `&lt;sem-references kind&gt;` / `&lt;sem-reference id href cite&gt;` | `div.sem-references[data-kind]` &gt; `div.sem-reference[id][data-href][data-cite]`; citations are plain `&lt;a href="#id"&gt;` |
+    | `&lt;sem-component tag name source type status labels&gt;` | `div.sem-component[data-sem-component-tag][role=article]`; head `.sem-component-head` + meta `.sem-component-meta` chrome (script tier) |
+    | `&lt;sem-see-also reference target preview insert-as href&gt;` | `div.sem-see-also[data-insert-as]` &gt; `.sem-see-also-link` + `.sem-see-also-view` chrome (script tier); authored children stay as the JS-off label |
     | `&lt;sem-source label view-as="html\|source"&gt;` &gt; any content | `div.sem-source[data-label][data-view-as]` &gt; any content; transparent wrapper, mints nothing |
     | `&lt;sem-reader controls outline-depth&gt;` &gt; optional `&lt;nav aria-label="Contents"&gt;` | `div.sem-reader[data-controls][data-outline-depth]` &gt; same optional nav; chrome, mints nothing |
     | `&lt;sem-md label view-as="rendered\|raw" controls&gt;` &gt; Markdown text | `div.sem-md[data-label][data-view-as][data-controls]` &gt; Markdown text |
@@ -821,6 +871,8 @@ themes/
     <sem-reference id="r-extraction" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/extraction.md" cite="spec/extraction.md">Extraction contract: record shape, emission rules, the central invariant, annotated plain text.</sem-reference>
     <sem-reference id="r-sem-note" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/schema/sem-note.md" cite="spec/schema/sem-note.md">Schema -- sem-note.</sem-reference>
     <sem-reference id="r-sem-thought" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/schema/sem-thought.md" cite="spec/schema/sem-thought.md">Schema -- sem-thought.</sem-reference>
+    <sem-reference id="r-sem-component" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/schema/sem-component.md" cite="spec/schema/sem-component.md">Schema -- sem-component.</sem-reference>
+    <sem-reference id="r-sem-see-also" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/schema/sem-see-also.md" cite="spec/schema/sem-see-also.md">Schema -- sem-see-also.</sem-reference>
     <sem-reference id="r-sem-audiences" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/schema/sem-audiences.md" cite="spec/schema/sem-audiences.md">Schema -- sem-audiences / sem-profile.</sem-reference>
     <sem-reference id="r-sem-facts" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/schema/sem-facts.md" cite="spec/schema/sem-facts.md">Schema -- sem-facts / sem-fact.</sem-reference>
     <sem-reference id="r-sem-details" role="listitem" href="https://github.com/noizu-labs-ml/npl-enhanced-content/blob/develop/spec/schema/sem-details.md" cite="spec/schema/sem-details.md">Schema -- sem-details / sem-detail.</sem-reference>
