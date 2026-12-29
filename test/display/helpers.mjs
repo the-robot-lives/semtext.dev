@@ -38,11 +38,11 @@ function questions(n, texts) {
 
 const CONTENT = {
   c1: `<sem-open-questions id="c1">\n${questions(1, ['What is the one thing this sample section should clarify?'])}\n</sem-open-questions>`,
-  c2: `<sem-open-questions id="c2">\n${questions(10, QUESTIONS_10)}\n</sem-open-questions>\n<sem-view-menu id="menu"></sem-view-menu>`,
+  c2: `<sem-open-questions id="c2">\n${questions(10, QUESTIONS_10)}\n</sem-open-questions>`,
   c3: `<sem-open-questions id="c3">\n      <sem-open-question><question>${LONG_Q}</question></sem-open-question>\n</sem-open-questions>`,
   c4: `<sem-open-questions id="c4">\n${questions(2, ['Give a long sample answer covering several paragraphs.', 'Summarise the sample in one sentence.'])}\n</sem-open-questions>`,
-  c5: `<p>Generic sample paragraph beside a code block:</p>\n<pre><code>defmodule Sample.Doctest do\n  def add(a, b), do: a + b\nend</code></pre>\n<sem-open-questions id="c5">\n${questions(2, ['Does the sample code match the prose beside it?', 'Which line would you simplify first?'])}\n</sem-open-questions>`,
-  c6: `<p>Generic sample paragraph beside a table:</p>\n<table><thead><tr><th>Sample column A</th><th>Sample column B</th></tr></thead>\n<tbody><tr><td>alpha row</td><td>42</td></tr><tr><td>a much longer cell to exercise table width behaviour beside the form</td><td>3</td></tr></tbody></table>\n<sem-open-questions id="c6">\n${questions(2, ['Which sample row needs a second source?', 'Does the table need a caption?'])}\n</sem-open-questions>`,
+  c5: `<p>Generic sample paragraph beside a code block:</p>\n<sem-code lang="elixir" filename="sample.ex"><pre><code>defmodule Sample.Doctest do\n  def add(a, b), do: a + b\nend</code></pre></sem-code>\n<sem-open-questions id="c5">\n${questions(2, ['Does the sample code match the prose beside it?', 'Which line would you simplify first?'])}\n</sem-open-questions>`,
+  c6: `<p>Generic sample paragraph beside a table:</p>\n<sem-table><table><thead><tr><th>Sample column A</th><th>Sample column B</th></tr></thead>\n<tbody><tr><td>alpha row</td><td>42</td></tr><tr><td>a much longer cell to exercise table width behaviour beside the form</td><td>3</td></tr></tbody></table></sem-table>\n<sem-open-questions id="c6">\n${questions(2, ['Which sample row needs a second source?', 'Does the table need a caption?'])}\n</sem-open-questions>`,
 };
 
 // Writes both file:// forms for each content case; returns their file URLs.
@@ -54,7 +54,17 @@ export function writeFixtures(distBundle, { dir = join(repo, 'test/display/.fixt
   const rel = (...p) => Array.from({ length: depthUp }, () => '..').join('/') + '/' + p.join('/');
   mkdirSync(dir, { recursive: true });
   const pages = {};
-  const body = (single, content) => `<!doctype html>
+  // Real SemText pages: the house skeleton (spec/conventions.html §1) —
+  // sem-enhanced-document root, sem-reader first child, titled content.
+  // No shell overrides: the vocabulary owns measure, margin and padding,
+  // exactly as on any normal SemText page. The menu case carries
+  // sem-view-menu in a header region (its spec placement).
+  const titles = {
+    c1: 'Sample clarification notes', c2: 'Sample reading survey', c3: 'Sample long-form questions',
+    c4: 'Sample answer prompts', c5: 'Sample code review notes', c6: 'Sample table review notes',
+  };
+  const menu = (c) => (c === 'c2' ? '<header><sem-view-menu id="menu"></sem-view-menu></header>\n' : '');
+  const body = (single, c, content) => `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
@@ -63,10 +73,13 @@ export function writeFixtures(distBundle, { dir = join(repo, 'test/display/.fixt
     <link rel="stylesheet" href="${rel('app/backend/priv/static/semtext/latest/semtext.css')}">
 </head>
 <body>
-<main class="sample-page">
-<h1>Sample document with open questions</h1>
+<sem-enhanced-document role="main">
+  <sem-reader controls="outline,progress,focus,type,color,print,audience"></sem-reader>
+${menu(c)}<h1 data-kind="title">${titles[c]}</h1>
+<section>
 ${content}
-</main>
+</section>
+</sem-enhanced-document>
 ${single ? '<script>/*__SEMTEXT_BUNDLE__*/</script>' : `    <script src="${rel('app/backend/priv/static/semtext/latest/semtext.js')}"></script>`}
 </body>
 </html>`;
@@ -76,7 +89,7 @@ ${single ? '<script>/*__SEMTEXT_BUNDLE__*/</script>' : `    <script src="${rel('
       const f = resolve(dir, `${c}-${form}.html`);
       // Function replacement: a string replacement would pattern-expand `$&`/`` $` ``/`$'`
       // sequences that occur freely in the minified bundle, corrupting the inlined script.
-      const html = body(form === 'single', content)
+      const html = body(form === 'single', c, content)
         .replace('/*__SEMTEXT_BUNDLE__*/', () => (form === 'single' ? distSafe : ''));
       writeFileSync(f, html);
       pages[`${c}-${form}`] = `file://${f}`;

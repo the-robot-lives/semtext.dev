@@ -250,6 +250,13 @@ describe.skipIf(chromeMissing)('sem-open-questions display (real Chrome)', () =>
       // change DOES fire resize — the element must re-grow and the box must
       // end fully visible (this is exactly the round-5 resize fix's promise).
       await page.setViewportSize({ width: 620, height: 450 });
+      // the re-grow after a real viewport change is the round-5 fix's
+      // promise; under zoom the recompute is larger — wait for it bounded
+      // (a timeout here IS the failure: the box never re-fits)
+      await page.waitForFunction(() => {
+        const t = document.querySelector('sem-open-questions textarea');
+        return !!t && t.scrollHeight <= t.clientHeight + 4;
+      }, null, { timeout: 4000 });
       const g = await geometry(page);
       expect(g.noOverflow).toBe(true);
       expect(g.inViewport).toBe(true);
@@ -282,7 +289,115 @@ describe.skipIf(chromeMissing)('sem-open-questions display (real Chrome)', () =>
       await page.close();
     }, 20_000);
 
-    it(`[${form}] print: no horizontal overflow`, async () => {
+    // ── SEMTEX-083 round 6: the view menu must be real floating chrome on a
+  // real SemText document. These three checks exist because round 5's
+  // fixtures were bare <main> pages and sem-view-menu had no vocabulary
+  // CSS: the trigger sat at the page bottom as a grey default button and
+  // the open panel pushed content down — none of which the old checks
+  // could see. ──
+
+  it(`[${form}] view menu floats at the top of the window, clear of the reader bar`, async () => {
+    const page = await openCase(context, pages, `c2-${form}`);
+    // with a reader bar present, its measured offset must exist first (the
+    // trigger's top clears it); fixtures without a reader assert the rest
+    const hasReader = await page.evaluate(() => !!document.querySelector('sem-reader'));
+    if (hasReader) {
+      await page.waitForFunction(
+        () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sem-reader-offset')) || 0) > 0,
+        null, { timeout: 4000 },
+      );
+    }
+    const m = await page.evaluate(() => {
+      const vm = document.querySelector('sem-view-menu');
+      const btn = vm?.querySelector(':scope > .sem-view-menu-trigger');
+      if (!vm || !btn) return { present: false };
+      const before = btn.getBoundingClientRect();
+      window.scrollTo(0, 600);
+      const after = btn.getBoundingClientRect();
+      const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sem-reader-offset')) || 0;
+      return {
+        present: true,
+        top: before.top,
+        floats: getComputedStyle(vm).position === 'fixed',
+        inTopPart: before.top >= 0 && before.top < window.innerHeight * 0.25,
+        clearOfBar: before.top >= offset - 1,
+        staysPutOnScroll: Math.abs(after.top - before.top) < 2,
+      };
+    });
+    expect(m.present, 'view menu trigger present').toBe(true);
+    expect(m.floats, 'menu host is fixed (floats, not in page flow)').toBe(true);
+    expect(m.inTopPart, `trigger in top quarter of window (top=${m.top})`).toBe(true);
+    expect(m.clearOfBar, 'trigger clears the reader bar offset').toBe(true);
+    expect(m.staysPutOnScroll, 'trigger holds its viewport spot while the page scrolls').toBe(true);
+    await page.screenshot({ path: resolve(SHOTS, `menu-float-${form}.png`) });
+    await page.close();
+  }, 20_000);
+
+  it(`[${form}] open menu overlaps the page without moving it`, async () => {
+    const page = await openCase(context, pages, `c2-${form}`);
+    await page.setViewportSize({ width: 375, height: 667 }); // narrow: the panel genuinely crosses the column
+    // post-resize reflow settles first (the reader re-measures its offset
+    // and body padding): sample scrollHeight twice, 120ms apart, before
+    // trusting any before/after comparison
+    await page.waitForFunction(
+      () => { const h = document.documentElement.scrollHeight; return new Promise((r) => setTimeout(() => r(h === document.documentElement.scrollHeight), 120)); },
+      null, { timeout: 3000 },
+    );
+    const probe = () => page.evaluate(() => {
+      const h = document.querySelector('h1').getBoundingClientRect();
+      return { docH: document.documentElement.scrollHeight, h1Top: h.top, h1Left: h.left };
+    });
+    const before = await probe();
+    await page.evaluate(() => document.querySelector('sem-view-menu .sem-view-menu-trigger').click());
+    await page.waitForTimeout(150);
+    const after = await probe();
+    const over = await page.evaluate(() => {
+      const vm = document.querySelector('sem-view-menu');
+      const panel = vm?.querySelector(':scope > .sem-view-menu-panel');
+      if (!panel || panel.hidden) return { open: false };
+      const pr = panel.getBoundingClientRect();
+      let overlapArea = 0;
+      for (const el of document.querySelectorAll('h1, h2, section p, table, pre')) {
+        const r = el.getBoundingClientRect();
+        const ix = Math.max(0, Math.min(pr.right, r.right) - Math.max(pr.left, r.left));
+        const iy = Math.max(0, Math.min(pr.bottom, r.bottom) - Math.max(pr.top, r.top));
+        overlapArea = Math.max(overlapArea, ix * iy);
+      }
+      return { open: true, overlapArea };
+    });
+    expect(over.open, 'menu opens').toBe(true);
+    expect(over.overlapArea, 'open panel floats over on-page content').toBeGreaterThan(200);
+    expect(after.docH, 'document height unchanged by opening the menu (no push-down)').toBe(before.docH);
+    expect(after.h1Top, 'h1 vertical position unchanged').toBeCloseTo(before.h1Top, 0);
+    expect(after.h1Left, 'h1 horizontal position unchanged').toBeCloseTo(before.h1Left, 0);
+    await page.screenshot({ path: resolve(SHOTS, `menu-overlap-${form}.png`) });
+    await page.close();
+  }, 20_000);
+
+  it(`[${form}] page font and column width match a normal SemText page`, async () => {
+    const page = await openCase(context, pages, `c2-${form}`);
+    const m = await page.evaluate(() => {
+      const doc = document.querySelector('sem-enhanced-document');
+      if (!doc) return { present: false };
+      const cs = getComputedStyle(doc);
+      const r = doc.getBoundingClientRect();
+      return {
+        present: true,
+        font: cs.fontFamily.replace(/"/g, ''),
+        maxW: cs.maxWidth,
+        w: r.width,
+        centered: Math.abs((r.left + r.right) / 2 - window.innerWidth / 2) < 2,
+      };
+    });
+    expect(m.present, 'fixture renders a real sem-enhanced-document root').toBe(true);
+    expect(m.font, 'font is the vocabulary stack (system-ui, sans-serif)').toBe('system-ui, sans-serif');
+    expect(m.maxW, 'column capped at the vocabulary measure (--sem-measure default 44rem = 704px @16px root)').toBe('704px');
+    expect(m.w, 'column actually capped (measure + side padding)').toBeLessThanOrEqual(704 + 33);
+    expect(m.centered, 'column centered in the viewport').toBe(true);
+    await page.close();
+  }, 20_000);
+
+  it(`[${form}] print: no horizontal overflow`, async () => {
       const page = await openCase(context, pages, `c2-${form}`);
       await page.emulateMedia({ media: 'print' });
       await page.waitForTimeout(150);
