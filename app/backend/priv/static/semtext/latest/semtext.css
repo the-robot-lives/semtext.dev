@@ -4377,6 +4377,12 @@ sem-badge::before, .sem-badge::before { content: "•"; content: "•" / "neutra
   width: 100%;
   box-sizing: border-box;
   min-height: 3.5rem;
+  /* auto-grow: native sizing where supported; the element's JS grow
+     (scrollHeight sync) covers engines without field-sizing. Capped so a
+     very long answer scrolls instead of pushing the page out. */
+  field-sizing: content;
+  max-height: 24rem;
+  overflow-y: auto;
   margin: 0.35rem 0 0;
   font: inherit;
   color: inherit;
