@@ -397,6 +397,36 @@ describe.skipIf(chromeMissing)('sem-open-questions display (real Chrome)', () =>
     await page.close();
   }, 20_000);
 
+  // Selvage round 7: at narrow widths the floating view trigger must never
+  // sit on top of the reader bar's controls (closed menu state).
+  it(`[${form}] view trigger never overlaps the reader-bar Print button (375/768)`, async () => {
+    for (const width of [375, 768]) {
+      const page = await openCase(context, pages, `c2-${form}`);
+      await page.setViewportSize({ width, height: 900 });
+      await page.waitForTimeout(300); // reader offset + bar layout settle
+      const m = await page.evaluate(() => {
+        const rect = (el) => {
+          const r = el.getBoundingClientRect();
+          return { x: Math.round(r.x * 10) / 10, y: Math.round(r.y * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 };
+        };
+        const trig = document.querySelector('.sem-view-menu-trigger');
+        const chrome = document.querySelector('.sem-reader-chrome');
+        const print = chrome ? [...chrome.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Print') : null;
+        return {
+          trig: trig ? rect(trig) : null,
+          print: print ? rect(print) : null,
+          chromeH: chrome ? rect(chrome).h : null,
+          offset: getComputedStyle(document.documentElement).getPropertyValue('--sem-reader-offset').trim(),
+        };
+      });
+      if (!m.trig || !m.print) throw new Error(`selector drift @${width}: trig=${!!m.trig} print=${!!m.print}`);
+      const sep = m.trig.y + m.trig.h <= m.print.y + 0.5 || m.print.y + m.print.h <= m.trig.y + 0.5
+        || m.trig.x + m.trig.w <= m.print.x + 0.5 || m.print.x + m.print.w <= m.trig.x + 0.5;
+      expect(sep, `trigger and Print rects intersect @${width}: trigger=${JSON.stringify(m.trig)} print=${JSON.stringify(m.print)} offset=${m.offset} chromeH=${m.chromeH}`).toBe(true);
+      await page.close();
+    }
+  }, 30_000);
+
   it(`[${form}] print: no horizontal overflow`, async () => {
       const page = await openCase(context, pages, `c2-${form}`);
       await page.emulateMedia({ media: 'print' });
