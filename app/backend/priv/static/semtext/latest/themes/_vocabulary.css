@@ -4374,6 +4374,12 @@ sem-badge::before, .sem-badge::before { content: "•"; content: "•" / "neutra
   width: 100%;
   box-sizing: border-box;
   min-height: 3.5rem;
+  /* auto-grow: native sizing where supported; the element's JS grow
+     (scrollHeight sync) covers engines without field-sizing. Capped so a
+     very long answer scrolls instead of pushing the page out. */
+  field-sizing: content;
+  max-height: 24rem;
+  overflow-y: auto;
   margin: 0.35rem 0 0;
   font: inherit;
   color: inherit;
@@ -4408,14 +4414,17 @@ sem-badge::before, .sem-badge::before { content: "•"; content: "•" / "neutra
    The element carries no layout of its own; the theme pins the host at the
    top of the viewport — clear of the sticky reader bar via the bar's own
    measured offset (reader.ts writes --sem-reader-offset on the root; 0 when
-   no bar is present) — and drops the panel beneath the trigger. The trigger
+   no bar is present) — and drops the panel beneath the trigger. reader.ts
+   also writes --sem-reader-bar-bottom, the live viewport-space bottom edge
+   of the reader bar; sem-view-menu consumes it so the trigger stays clear
+   when the bar is unpinned at page top. The trigger
    and panel (.sem-view-menu-trigger / .sem-view-menu-panel) are generated
    into the light DOM by src/lit/sem-view-menu.ts; the closed panel hides
    through the vocabulary's global [hidden] rule. Every colour comes from
    the theme tokens, so the chrome stays readable in every theme. */
 :is(sem-view-menu, .sem-view-menu) {
   position: fixed;
-  top: calc(var(--sem-reader-offset, 0px) + 0.5rem);
+  top: calc(max(var(--sem-reader-offset, 0px), var(--sem-reader-bar-bottom, 0px)) + 0.5rem);
   right: 0.5rem;
   z-index: 45;
 }

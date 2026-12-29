@@ -7,7 +7,7 @@
  *                       html[data-sem-theme="<slug>"]; default = tokens on
  *                       html:not([data-sem-theme]))
  *   <out>/semtext.js    the vendored runtime (app/backend/priv/static/
- *                       semtext/v0.9.6/semtext.js, COPIED VERBATIM — never
+ *                       semtext/v0.9.7/semtext.js, COPIED VERBATIM — never
  *                       edited) + runtime/semtext-v06.js (this repo's
  *                       extension layer) + the file-safe element set
  *                       (scripts/entries/file-safe-elements.ts, bundled
@@ -41,7 +41,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
 
 const SEMTEXT = 'app/backend/priv/static/semtext';
-const VENDORED = resolve(repo, SEMTEXT, 'v0.9.6/semtext.js');
+const VENDORED = resolve(repo, SEMTEXT, 'v0.9.7/semtext.js');
 const VERSION_SOURCE = resolve(repo, SEMTEXT, 'VERSION.md');
 const OUTS = [
   resolve(repo, SEMTEXT, 'latest'),
@@ -129,7 +129,7 @@ async function fileSafeBundle() {
 
 const fileSafe = await fileSafeBundle();
 const js = banner('runtime bundle (latest)',
-  `vendored runtime v0.9.6 (verbatim) + semtext.dev v0.6 extension layer (global SemTextV06, v${'0.6'}) + file-safe agent-kit element set (inline-registered, SEMTEX-085).`) +
+  `vendored runtime v0.9.7 (verbatim) + semtext.dev v0.6 extension layer (global SemTextV06, v${'0.6'}) + file-safe agent-kit element set (inline-registered, SEMTEX-085).`) +
   vendored.trimEnd() + '\n\n' + extension + '\n\n' + fileSafe + '\n';
 
 for (const out of OUTS) {
