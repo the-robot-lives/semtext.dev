@@ -1,4 +1,4 @@
-import{d as c,s as a,A as o,b as i}from"./shared-DYgNPiGG.js";import{C as m}from"./cached-embed-USIB1p-Q.js";import{s as l}from"./sig-link-B7QBd320.js";function d(t){const r=t?.traces;return Array.isArray(r)?r.filter(s=>!!s&&typeof s=="object"):[]}class g extends m{renderChrome(r){const s=d(r),n=l({query:a(this,"query"),range:a(this,"range"),env:a(this,"env")});return i`
+import{d as o,s as a,A as c,b as i}from"./shared-Bb_sVdqG.js";import{C as m}from"./cached-embed-Cg1SsQFY.js";import{s as l}from"./sig-link-B7QBd320.js";import"./mkelem-BhCjU7kc.js";function d(t){const r=t?.traces;return Array.isArray(r)?r.filter(s=>!!s&&typeof s=="object"):[]}class p extends m{renderChrome(r){const s=d(r),n=l({query:a(this,"query"),range:a(this,"range"),env:a(this,"env")});return i`
       <div class="semext-sig-card">
         ${s.length?i`
               <ul class="semext-sig-traces">
@@ -12,9 +12,9 @@ import{d as c,s as a,A as o,b as i}from"./shared-DYgNPiGG.js";import{C as m}from
                     </li>
                   `)}
               </ul>
-            `:o}
+            `:c}
         <p class="semext-sig-linkline">
           <a class="semext-sig-link" href=${n} target="_blank" rel="noopener">Open in SigNoz</a>
         </p>
       </div>
-    `}}c("semext-sig-traces",g);
+    `}}o("semext-sig-traces",p);

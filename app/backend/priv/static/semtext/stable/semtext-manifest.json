@@ -24,6 +24,8 @@
   "sem-media-prompt": "chunks/sem-media-prompt.js",
   "sem-mockup": "chunks/sem-mockup.js",
   "sem-note": "chunks/sem-note.js",
+  "sem-open-questions": "chunks/sem-open-questions.js",
+  "sem-open-question": "chunks/sem-open-questions.js",
   "sem-philosophy": "chunks/sem-philosophy.js",
   "sem-plan": "chunks/sem-plan.js",
   "sem-procedure": "chunks/sem-procedure.js",
@@ -68,5 +70,6 @@
   "sem-tsg": "chunks/sem-tsgs.js",
   "sem-tui": "chunks/sem-tui.js",
   "sem-upload-drop": "chunks/sem-upload-drop.js",
+  "sem-view-menu": "chunks/sem-view-menu.js",
   "sem-workflow": "chunks/sem-workflow.js"
 }

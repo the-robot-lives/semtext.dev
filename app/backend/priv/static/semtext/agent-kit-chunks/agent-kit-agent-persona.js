@@ -1,1 +1,1 @@
-import{A as t}from"./persona-shared-BLiKR81z.js";import{d as e}from"./shared-BFT5ldMs.js";import"./chrome-CW-g0rG5.js";class a extends t{static{this.personaKind="agent"}}e("agent-kit-agent-persona",a);
+import{A as t}from"./persona-shared-BnWQh_7Q.js";import{d as e}from"./shared-DgOVz57_.js";import"./chrome-BbVY9odE.js";import"./mkelem-BhCjU7kc.js";class i extends t{static{this.personaKind="agent"}}e("agent-kit-agent-persona",i);

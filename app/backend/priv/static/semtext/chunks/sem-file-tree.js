@@ -1,1 +1,1 @@
-import{S as e}from"./base-BKd1N4qP.js";import{T as r}from"./sem-tree-C6CepyMM.js";import"./lit-element-DWovE5T-.js";class m extends r{}e.register("sem-file-tree",m);
+import{S as e}from"./base-DCfGoWOK.js";import{T as r}from"./sem-tree-DfHJf--0.js";import"./lit-element-DWovE5T-.js";import"./mkelem-BhCjU7kc.js";class m extends r{}e.register("sem-file-tree",m);
