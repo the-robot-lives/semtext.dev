@@ -9,7 +9,12 @@
  *   <out>/semtext.js    the vendored runtime (app/backend/priv/static/
  *                       semtext/v0.9.6/semtext.js, COPIED VERBATIM — never
  *                       edited) + runtime/semtext-v06.js (this repo's
- *                       extension layer)
+ *                       extension layer) + the file-safe element set
+ *                       (scripts/entries/file-safe-elements.ts, bundled
+ *                       inline — SEMTEX-085 item 6: local file:// pages
+ *                       load this bundle by relative path and cannot fetch
+ *                       the manifest chunk graph, so sem-open-question(s)
+ *                       and sem-view-menu must register synchronously)
  *   <out>/themes/*.css  the per-theme token files (for pinned documents)
  *
  * The vocabulary base is the SYNCED 0.9.6 vocabulary
@@ -27,9 +32,10 @@
  *
  * Usage: node scripts/build-latest.mjs
  */
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { build } from 'vite';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, '..');
@@ -88,9 +94,43 @@ const css = banner('consolidated stylesheet (latest)',
 
 const vendored = readFileSync(VENDORED, 'utf8');
 const extension = readFileSync(resolve(repo, 'runtime/semtext-v06.js'), 'utf8');
+
+// file-safe element set (SEMTEX-085 item 6) — bundled from the vendored
+// SDK element sources with the same vite IIFE settings as build.mjs and
+// appended after the v0.6 layer. The modules self-register at import
+// (SemElement.register is idempotent), so https pages that also load the
+// manifest chunk graph never double-define.
+async function fileSafeBundle() {
+  const entry = resolve(repo, 'scripts/entries/file-safe-elements.ts');
+  if (!existsSync(entry)) {
+    throw new Error('missing scripts/entries/file-safe-elements.ts');
+  }
+  const outDir = resolve(repo, 'dist/.file-safe');
+  await build({
+    root: repo,
+    configFile: false,
+    logLevel: 'warn',
+    build: {
+      target: 'es2022',
+      outDir,
+      emptyOutDir: true,
+      lib: {
+        entry,
+        formats: ['iife'],
+        name: 'SemTextFileSafe',
+        fileName: () => 'file-safe-elements.js',
+      },
+    },
+  });
+  const code = readFileSync(resolve(outDir, 'file-safe-elements.js'), 'utf8');
+  rmSync(outDir, { recursive: true, force: true });
+  return code;
+}
+
+const fileSafe = await fileSafeBundle();
 const js = banner('runtime bundle (latest)',
-  `vendored runtime v0.9.6 (verbatim) + semtext.dev v0.6 extension layer (global SemTextV06, v${'0.6'}).`) +
-  vendored.trimEnd() + '\n\n' + extension + '\n';
+  `vendored runtime v0.9.6 (verbatim) + semtext.dev v0.6 extension layer (global SemTextV06, v${'0.6'}) + file-safe agent-kit element set (inline-registered, SEMTEX-085).`) +
+  vendored.trimEnd() + '\n\n' + extension + '\n\n' + fileSafe + '\n';
 
 for (const out of OUTS) {
   mkdirSync(resolve(out, 'themes'), { recursive: true });

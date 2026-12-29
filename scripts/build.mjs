@@ -35,7 +35,14 @@ const strict = process.argv.includes('--strict-budget');
 
 /** budgetKb is measured against the minified (not gzipped) artifact. */
 const targets = [
-  { name: 'semtext.js',          entry: 'src/index.ts',          global: 'SemText',         budgetKb: 72, required: true },
+  // semtext.js carries the file-safe element set too (SEMTEX-085 item 6):
+  // the single-file page form must register sem-open-question(s) and
+  // sem-view-menu with no chunk fetch (file:// blocks module import +
+  // fetch), so the entry is a wrapper that adds the vendored SDK element
+  // modules to the spec core. src/index.ts (npm surface) stays unchanged.
+  // Budget 72 → 76 KB (2026-12-30, PR #266): measured 73.8 raw with the
+  // file-safe element set appended (was 62.7).
+  { name: 'semtext.js',          entry: 'scripts/entries/semtext-single-file.ts', global: 'SemText',         budgetKb: 76, required: true },
   // 13 → 14 KB (2026-09-22, tag form canonical, measured 13.0): every core
   // handler selects both authoring forms (`:is(sem-x, .sem-x)`), the
   // bare→data-* attribute mirror, the tag-form note body wrap. Recorded in
