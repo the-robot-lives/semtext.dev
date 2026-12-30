@@ -1,1 +1,1 @@
-import{S as e}from"./base-hmbnEaNl.js";import"./lit-element-DWovE5T-.js";import"./mkelem-LEvJBEQ_.js";class m extends e{}e.register("sem-mockup",m);
+import{S as e}from"./base-Ca11Bg0e.js";import"./lit-element-DWovE5T-.js";import"./mkelem-CrhaVLwT.js";class m extends e{}e.register("sem-mockup",m);
