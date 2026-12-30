@@ -24,6 +24,7 @@ defmodule SemtextWeb.Hologram.Sections.YamlConfig do
   state :section, :any
   state :short, :any
   state :status, :any
+  state :variant, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(props, component, _server), do: do_init(props, component)

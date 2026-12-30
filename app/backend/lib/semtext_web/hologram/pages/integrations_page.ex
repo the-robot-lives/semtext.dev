@@ -15,12 +15,16 @@ defmodule SemtextWeb.Hologram.Pages.IntegrationsPage do
   alias SemtextWeb.Hologram.Layouts.SiteLayout
 
   route "/integrations"
+
   layout SiteLayout,
     page_title: "Integrations — SemText",
     description:
       "The integrations catalog: ticket embedding, knowledge-base answers, courses and quizzes, Draftamo mockups and UML, issue submission — each wired to its real logic as it is built. The reading and extraction core stays free and static.",
     canonical: "https://semtext.dev/integrations/",
     load_semext_bundle: true
+
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :integrations, :any
 
   def init(_params, component, _server) do
     put_state(component, integrations: Showcase.integrations())
