@@ -5,6 +5,32 @@
  * exercise the nojs stripper and the spec-page copy without a build.
  */
 
+/** Escape content about to be embedded verbatim inside a <script> element.
+ *  A literal `</script` anywhere in the payload — a JS string, template
+ *  literal or comment — terminates the element where the HTML parser sees
+ *  it, and every byte after it becomes body text. Writing the slash escaped
+ *  as `<\/script` is a no-op to JavaScript (`\/` is `/`) inside strings,
+ *  template literals and comments; a regex literal cannot carry a raw
+ *  unescaped `/` at all, so rewriting every raw occurrence is safe without
+ *  inspecting context. A bundle may legitimately carry an ALREADY-escaped
+ *  `<\/script` in a string payload (e.g. XSS sample fixtures) — left alone.
+ *
+ *  Callers must also embed the result through a FUNCTION-form
+ *  `String.replace` callback only: a string-form replacement would expand
+ *  `$&`/`$'` sequences inside the payload (that is how a built page once had
+ *  a literal `<script …></script>` injected mid-bundle). */
+export function escapeScriptContent(js) {
+  return js.replace(/<\/(script)/gi, '<\\/$1');
+}
+
+/** Same guarantee for content embedded inside a <style> element: a literal
+ *  `</style` in a CSS string terminates the element. `\/` is a valid escape
+ *  for `/` inside a CSS string; `</style` cannot occur outside one in valid
+ *  CSS. */
+export function escapeStyleContent(css) {
+  return css.replace(/<\/(style)/gi, '<\\/$1');
+}
+
 /** Remove HTML comments. A comment is prose about markup, not markup: a
  *  literal `<script` inside one must neither be stripped nor counted. */
 export function stripComments(html, label = 'page') {
