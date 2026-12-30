@@ -348,7 +348,8 @@
       ],
       "attributes": {},
       "children": [
-        "question"
+        "question",
+        "sem-option"
       ],
       "childRules": [
         {
@@ -358,6 +359,28 @@
           "requireText": true
         }
       ]
+    },
+    "sem-option": {
+      "source": "npl-enhanced-content/spec/schema/sem-question.md (quiz options) + npl-enhanced-content/spec/schema/sem-open-questions.md (choice options)",
+      "record": false,
+      "classAliases": [
+        "div.sem-option",
+        "span.sem-option"
+      ],
+      "attributes": {
+        "recommended": {
+          "type": "flag"
+        },
+        "correct": {
+          "type": "flag"
+        },
+        "data-recommended": {
+          "type": "flag"
+        },
+        "data-correct": {
+          "type": "flag"
+        }
+      }
     },
     "sem-note": {
       "source": "spec/schema/sem-note.md",
