@@ -361,17 +361,23 @@
       ]
     },
     "sem-option": {
-      "source": "npl-enhanced-content/spec/schema/sem-open-questions.md",
+      "source": "npl-enhanced-content/spec/schema/sem-question.md (quiz options) + npl-enhanced-content/spec/schema/sem-open-questions.md (choice options)",
       "record": false,
-      "partOf": [
-        "sem-open-question"
-      ],
       "classAliases": [
         "div.sem-option",
         "span.sem-option"
       ],
       "attributes": {
         "recommended": {
+          "type": "flag"
+        },
+        "correct": {
+          "type": "flag"
+        },
+        "data-recommended": {
+          "type": "flag"
+        },
+        "data-correct": {
           "type": "flag"
         }
       }
