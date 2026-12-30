@@ -35,6 +35,25 @@ defmodule SemtextWeb.Hologram.Pages.StyleGuidePage do
 
   route "/styleguide"
   layout MainLayout, page_title: "Style Guide — Hologram"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :brand, :any
+  state :brand_tokens, :any
+  state :btn_last, :any
+  state :flash, :any
+  state :form_note, :any
+  state :glyphs_ui, :any
+  state :group, :any
+  state :group_id, :any
+  state :groups, :any
+  state :nav_tab, :any
+  state :section, :any
+  state :section_id, :any
+  state :semantic_tokens, :any
+  state :spacing_steps, :any
+  state :sub_tab, :any
+  state :surface_tokens, :any
+  state :theme_slug, :any
+  state :type_tokens, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_params, component, server) do
@@ -626,7 +645,13 @@ defmodule SemtextWeb.Hologram.Pages.StyleGuidePage do
 
   defp glyphs_ui do
     [
-      %{glyph: "≡", name: "Hamburger", code: "U+2261", use: "Mobile nav toggle", example: "≡ Menu"},
+      %{
+        glyph: "≡",
+        name: "Hamburger",
+        code: "U+2261",
+        use: "Mobile nav toggle",
+        example: "≡ Menu"
+      },
       %{glyph: "⋮", name: "Kebab", code: "U+22EE", use: "More options", example: "⋮"},
       %{glyph: "⋯", name: "Overflow", code: "U+22EF", use: "Truncation", example: "Files ⋯"},
       %{glyph: "✕", name: "Close", code: "U+2715", use: "Dismiss / clear", example: "✕ Close"},
@@ -635,7 +660,13 @@ defmodule SemtextWeb.Hologram.Pages.StyleGuidePage do
       %{glyph: "↑", name: "Up", code: "U+2191", use: "Scroll top", example: "↑ Top"},
       %{glyph: "↓", name: "Down", code: "U+2193", use: "Expand", example: "Show more ↓"},
       %{glyph: "↗", name: "External", code: "U+2197", use: "External link", example: "Docs ↗"},
-      %{glyph: "›", name: "Chevron", code: "U+203A", use: "Breadcrumb", example: "Home › Settings"},
+      %{
+        glyph: "›",
+        name: "Chevron",
+        code: "U+203A",
+        use: "Breadcrumb",
+        example: "Home › Settings"
+      },
       %{glyph: "✓", name: "Check", code: "U+2713", use: "Success / selected", example: "✓ Done"},
       %{glyph: "●", name: "Bullet", code: "U+25CF", use: "Status dot", example: "● Live"}
     ]

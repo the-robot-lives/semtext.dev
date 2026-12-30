@@ -29,6 +29,16 @@ defmodule SemtextWeb.Hologram.Components.Site.HeaderSearch do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :active, :any
+  state :active_id, :any
+  state :groups, :any
+  state :index, :any
+  state :index_count, :any
+  state :open, :any
+  state :query, :any
+  state :rows, :any
+  state :shown, :any
 
   @max_per_group 8
   @max_rows 24

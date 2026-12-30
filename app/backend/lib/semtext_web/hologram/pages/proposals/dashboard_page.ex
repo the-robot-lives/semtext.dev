@@ -33,6 +33,13 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.DashboardPage do
 
   middleware HostGuard
   middleware RequireAuth
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :drafts, :any
+  state :editor_draft, :any
+  state :editor_open, :any
+  state :live, :any
+  state :problem, :any
+  state :user_name, :any
 
   def init(_params, component, server) do
     user = get_stash(server, :current_user) || Auth.current_user(server)
@@ -284,5 +291,4 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.DashboardPage do
   defp row_tag(row), do: Map.get(row, :element_tag) || ""
   defp row_status(row), do: Map.get(row, :status) || "draft"
   defp row_updated(row), do: Map.get(row, :updated) || ""
-
 end

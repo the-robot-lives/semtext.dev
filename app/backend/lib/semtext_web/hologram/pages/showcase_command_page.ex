@@ -23,6 +23,11 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseCommandPage do
       "A command spec in SemText: arguments as a definition list, the procedure as ordered steps, the invariants as facts — one file for the operator and the model.",
     canonical: "https://semtext.dev/showcase/command/"
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <h1 data-kind="title">/release</h1>

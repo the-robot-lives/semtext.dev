@@ -23,6 +23,11 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseDocumentationPage do
       "Long-form documentation in SemText: callouts, code listings with provenance, occludable asides and numbered citations — authored once, readable and quotable.",
     canonical: "https://semtext.dev/showcase/documentation/"
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <h1 data-kind="title">Rotation keys</h1>

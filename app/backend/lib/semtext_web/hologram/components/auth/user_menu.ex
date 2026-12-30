@@ -15,6 +15,9 @@ defmodule SemtextWeb.Hologram.Components.Auth.UserMenu do
 
   use Hologram.Component
   use Hologram.JS
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :github_enabled, :any
+  state :user, :any
 
   alias Semtext.Hologram.Auth
 

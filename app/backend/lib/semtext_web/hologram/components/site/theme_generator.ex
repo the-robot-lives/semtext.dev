@@ -15,6 +15,17 @@ defmodule SemtextWeb.Hologram.Components.Site.ThemeGenerator do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :accent, :any
+  state :bg, :any
+  state :copy_status, :any
+  state :css, :any
+  state :css_url, :any
+  state :file_name, :any
+  state :font, :any
+  state :open, :any
+  state :text, :any
+  state :theme_name, :any
 
   @defaults %{bg: "#ffffff", text: "#1e293b", accent: "#2563eb", font: "system-ui"}
 
@@ -179,11 +190,12 @@ defmodule SemtextWeb.Hologram.Components.Site.ThemeGenerator do
   # `input type=color` values are always `#rrggbb`; the length checks just
   # keep a hand-typed value from crashing the panel.
   def hex_to_rgb(hex) do
-    hex2 = if String.length(hex) == 6 do
-      "#" <> hex
-    else
-      hex
-    end
+    hex2 =
+      if String.length(hex) == 6 do
+        "#" <> hex
+      else
+        hex
+      end
 
     if String.length(hex2) == 7 and String.slice(hex2, 0, 1) == "#" do
       r = hex_pair_to_int(hex2, 1)
@@ -280,29 +292,71 @@ defmodule SemtextWeb.Hologram.Components.Site.ThemeGenerator do
     dark_sel = sel <> "[data-color-mode=\"dark\"]"
     media_sel = sel <> ":not([data-color-mode=\"light\"])"
 
-    "/* SemText — theme: " <> name <> "\n" <>
+    "/* SemText — theme: " <>
+      name <>
+      "\n" <>
       "   Token layer only. Structural/component rules live in semtext.css.\n" <>
       "   A new theme is a copy of this file with new --sem-* values.\n" <>
       "   Dark mode is auto-generated; edit the light block above to customize. */\n" <>
       "\n" <>
-      sel <> " {\n" <>
+      sel <>
+      " {\n" <>
       "  color-scheme: light;\n" <>
-      "  --sem-bg: " <> bg <> "; --sem-surface: " <> surface <> "; --sem-fg: " <> text <> ";\n" <>
-      "  --sem-muted: " <> muted <> "; --sem-border: " <> border <> "; --sem-accent: " <> accent <> ";\n" <>
-      "  --sem-accent-fg: " <> bg <> ";\n" <>
-      "  --sem-note-info: " <> accent <> "; --sem-note-tip: " <> accent <> ";\n" <>
-      "  --sem-note-warning: " <> accent <> "; --sem-note-danger: " <> accent <> ";\n" <>
-      "  --sem-correct: " <> accent <> "; --sem-wrong: " <> accent <> "; --sem-occluded: " <> muted <> ";\n" <>
+      "  --sem-bg: " <>
+      bg <>
+      "; --sem-surface: " <>
+      surface <>
+      "; --sem-fg: " <>
+      text <>
+      ";\n" <>
+      "  --sem-muted: " <>
+      muted <>
+      "; --sem-border: " <>
+      border <>
+      "; --sem-accent: " <>
+      accent <>
+      ";\n" <>
+      "  --sem-accent-fg: " <>
+      bg <>
+      ";\n" <>
+      "  --sem-note-info: " <>
+      accent <>
+      "; --sem-note-tip: " <>
+      accent <>
+      ";\n" <>
+      "  --sem-note-warning: " <>
+      accent <>
+      "; --sem-note-danger: " <>
+      accent <>
+      ";\n" <>
+      "  --sem-correct: " <>
+      accent <>
+      "; --sem-wrong: " <>
+      accent <>
+      "; --sem-occluded: " <>
+      muted <>
+      ";\n" <>
       "}\n" <>
       "\n" <>
-      dark_sel <> " {\n" <>
+      dark_sel <>
+      " {\n" <>
       dark_block(dark_sel, dark_bg, dark_surface, dark_text, dark_muted, dark_border, dark_accent) <>
       "}\n" <>
       "\n" <>
       "@media (prefers-color-scheme: dark) {\n" <>
-      "  " <> media_sel <> " {\n" <>
+      "  " <>
+      media_sel <>
+      " {\n" <>
       indent_lines(
-        dark_block(media_sel, dark_bg, dark_surface, dark_text, dark_muted, dark_border, dark_accent)
+        dark_block(
+          media_sel,
+          dark_bg,
+          dark_surface,
+          dark_text,
+          dark_muted,
+          dark_border,
+          dark_accent
+        )
       ) <>
       "  }\n" <>
       "}\n"
@@ -310,12 +364,36 @@ defmodule SemtextWeb.Hologram.Components.Site.ThemeGenerator do
 
   defp dark_block(sel, dark_bg, dark_surface, dark_text, dark_muted, dark_border, dark_accent) do
     "  color-scheme: dark;\n" <>
-      "  --sem-bg: " <> dark_bg <> "; --sem-surface: " <> dark_surface <> "; --sem-fg: " <> dark_text <> ";\n" <>
-      "  --sem-muted: " <> dark_muted <> "; --sem-border: " <> dark_border <> "; --sem-accent: " <> dark_accent <> ";\n" <>
-      "  --sem-accent-fg: " <> dark_bg <> ";\n" <>
-      "  --sem-note-info: " <> dark_accent <> "; --sem-note-tip: " <> dark_accent <> ";\n" <>
-      "  --sem-note-warning: " <> dark_accent <> "; --sem-note-danger: " <> dark_accent <> ";\n" <>
-      "  --sem-correct: " <> dark_accent <> "; --sem-wrong: " <> dark_accent <> "; --sem-occluded: " <> dark_muted <> ";\n"
+      "  --sem-bg: " <>
+      dark_bg <>
+      "; --sem-surface: " <>
+      dark_surface <>
+      "; --sem-fg: " <>
+      dark_text <>
+      ";\n" <>
+      "  --sem-muted: " <>
+      dark_muted <>
+      "; --sem-border: " <>
+      dark_border <>
+      "; --sem-accent: " <>
+      dark_accent <>
+      ";\n" <>
+      "  --sem-accent-fg: " <>
+      dark_bg <>
+      ";\n" <>
+      "  --sem-note-info: " <>
+      dark_accent <>
+      "; --sem-note-tip: " <>
+      dark_accent <>
+      ";\n" <>
+      "  --sem-note-warning: " <>
+      dark_accent <>
+      "; --sem-note-danger: " <>
+      dark_accent <>
+      ";\n" <>
+      "  --sem-correct: " <>
+      dark_accent <>
+      "; --sem-wrong: " <> dark_accent <> "; --sem-occluded: " <> dark_muted <> ";\n"
   end
 
   defp indent_lines(block) do

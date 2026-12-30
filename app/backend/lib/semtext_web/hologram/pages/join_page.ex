@@ -14,6 +14,13 @@ defmodule SemtextWeb.Hologram.Pages.JoinPage do
 
   route "/join/:token"
   layout MainLayout, page_title: "Join"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :loading, :any
+  state :organization_name, :any
+  state :role, :any
+  state :sso_providers, :any
+  state :status, :any
+  state :token, :any
 
   def init(params, component, _server) do
     catalog = Auth.sso_catalog()

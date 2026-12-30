@@ -22,6 +22,11 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseSkillPage do
       "A skill file in SemText: the agent instructions, switchable reference and example views, and the caution that stays attached — one file a model executes and a reader browses.",
     canonical: "https://semtext.dev/showcase/skill/"
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <h1 data-kind="title">release-notes</h1>

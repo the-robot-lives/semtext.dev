@@ -20,6 +20,17 @@ defmodule SemtextWeb.Hologram.Layouts.MainLayout do
 
   prop :page_title, :string, default: "Start-App"
   prop :brand, :string, default: "Start-App"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :brand_meta, :any
+  state :color_mode, :any
+  state :font_url, :any
+  state :organizations, :any
+  state :show_cookie_banner, :any
+  state :theme_css, :any
+  state :theme_slug, :any
+  state :themes, :any
+  state :user, :any
+  state :brand_text, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_props, component, server) do
@@ -40,7 +51,7 @@ defmodule SemtextWeb.Hologram.Layouts.MainLayout do
         theme_css: theme.css,
         themes: Catalog.themes(),
         brand_meta: brand,
-        brand: brand.logo_text || "Start-App",
+        brand_text: brand.logo_text || "Start-App",
         font_url:
           brand.font_url ||
             "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
@@ -72,7 +83,7 @@ defmodule SemtextWeb.Hologram.Layouts.MainLayout do
       </head>
       <body>
         <a class="skip-link" href="#main">Skip to content</a>
-        <Navbar user={@user} brand={@brand} />
+        <Navbar user={@user} brand={@brand_text} />
         <div class="sg-viewer-bar sg-viewer-bar--compact" aria-label="Design system">
           <div class="sg-viewer-bar__left">
             <nav class="sg-site-nav" aria-label="Style guide">

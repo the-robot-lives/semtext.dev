@@ -16,11 +16,16 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseEmbeddingPage do
   alias SemtextWeb.Hologram.Layouts.SiteLayout
 
   route "/showcase/embedding"
+
   layout SiteLayout,
     page_title: "Embedding — SemText showcase",
     description:
       "Reusing one document's sections inside another: the sem-embed pattern — source, a selected block, a card mode. A vocabulary proposal; not a spec element yet.",
     canonical: "https://semtext.dev/showcase/embedding/"
+
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :groups, :any
+  state :lines, :any
 
   @example ~S"""
   <h2>Shared glossary</h2>

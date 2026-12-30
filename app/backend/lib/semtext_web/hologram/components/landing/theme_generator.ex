@@ -25,6 +25,15 @@ defmodule SemtextWeb.Hologram.Components.Landing.ThemeGenerator do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :accent, :any
+  state :bg, :any
+  state :copy, :any
+  state :css, :any
+  state :font, :any
+  state :hydrated, :any
+  state :name, :any
+  state :text, :any
 
   def init(_props, component, _server) do
     put_state(component,

@@ -12,6 +12,15 @@ defmodule SemtextWeb.Hologram.Pages.CompleteRegistrationPage do
   layout MainLayout, page_title: "Complete registration"
   # Profile completion stays reachable for invite-gated users (decision 3).
   middleware RequireAuth, invite: :exempt
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :error, :any
+  state :first_name, :any
+  state :invite_token, :any
+  state :last_name, :any
+  state :loading, :any
+  state :mobile_phone, :any
+  state :user, :any
+  state :user_name, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_params, component, server) do
