@@ -62,7 +62,7 @@ defmodule Semtext.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       # Isomorphic UI (replaces the Next.js frontend from start-app)
-      {:hologram, "~> 0.10.0"},
+      {:hologram, "~> 0.13.5"},
       # Browser live-reload for the dev endpoint (SemtextWeb.Endpoint plugs it
       # inside `if code_reloading?`). Dev-only: the live dev slot
       # (dev.semtext.dev) serves pages that refresh as code lands on develop.

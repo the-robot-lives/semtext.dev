@@ -22,6 +22,7 @@ import { normalizeMd } from '../shared/mdsource.js';
 import { parseMarks } from '../shared/marks.js';
 import { trimTrailingWs } from '../shared/trim.js';
 import { deriveReferenceId } from '../shared/reference-id.js';
+import { OPEN_QUESTIONS_CHROME } from '../shared/open-questions-chrome.js';
 // THEROB-170 (spec/schema/semext/draftamo-diagram.md): the one deliberate
 // cross-layer import. draftamo-diagram-model.ts is the dependency-free pure
 // model (no imports of its own), so records.ts stays IIFE-safe.
@@ -100,7 +101,12 @@ const RECORD_TYPES = [
   // Draftamo inline diagrams (spec/schema/semext/draftamo-diagram.md,
   // THEROB-170): the diagram mints ONE record carrying the native v1 graph
   // JSON; its node/edge/data children mint nothing.
-  'semext-draftamo-diagram'
+  'semext-draftamo-diagram',
+  // SEMTEX-090: the open-question collection mints the record the schema
+  // promised (record: true): authored question text + authored option
+  // text; generated chrome is class-stripped and reader answers/choices
+  // are value state, never textContent, so they stay out
+  'sem-open-questions'
 ] as const;
 
 /**
@@ -181,6 +187,9 @@ const CHROME_CLASSES = [
   // extraction equals JS-on (the authored inner content is the record)
   'agent-kit-chrome',
   'sem-cached-embed-chrome',
+  // sem-open-questions chrome lives in the shared canonical list —
+  // the authored question text stays the record
+  ...OPEN_QUESTIONS_CHROME,
   // sem-media-prompt: the params line, Generate button, edit textarea,
   // alert, runtime gallery and evals all live in this one container —
   // the authored YAML / gallery / evals / snapshot stay the record
@@ -274,6 +283,16 @@ function mintsPlainRecord(el: Element): boolean {
   // sem-source is a transparent wrapper: never a record, whatever it carries
   if (hasClass(el, 'sem-source')) return false;
   if (tagOf(el).indexOf('sem-') === 0) return false;
+  // semext-* is the extension chrome family — embeds and cards that render
+  // records, never mint one (test/e2e/semext-embeds.cy.js). The sem- prefix
+  // test above does not catch it: semext- does not start with "sem-".
+  if (tagOf(el).indexOf('semext-') === 0) return false;
+  // agent-kit-ref / agent-kit-ticket-ref are reference chips, not embeds:
+  // their kind attribute names the REFERENCED record type (doc|artifact),
+  // not a record claim of their own (spec/schema/agent-kit/ref.md —
+  // "a reference element, not an embed … extraction is untouched").
+  const akitTag = tagOf(el);
+  if (akitTag === 'agent-kit-ref' || akitTag === 'agent-kit-ticket-ref') return false;
   // The <table> inside a sem-table is the wrapper's contract, not a second
   // record — its `kind` (comparison) is a CSS hook (spec/schema/sem-table.md).
   if (tagOf(el) === 'table') {

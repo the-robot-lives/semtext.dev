@@ -1,5 +1,6 @@
 import { SemElement } from './base.js';
-import { param } from '../shared/attr.js';
+import { chrome, param } from '../shared/attr.js';
+import { mk, up , aria} from '../shared/mkelem.js';
 
 /**
  * sem-component — a component-inventory card (spec/schema/sem-component.md).
@@ -40,13 +41,12 @@ export class SemComponent extends SemElement {
     if (tag) this.setAttribute('data-sem-component-tag', tag);
     this.setAttribute('role', 'article');
     if (!this.hasAttribute('aria-label')) {
-      this.setAttribute('aria-label', (name || tag ? (name || tag) + ' component card' : 'Component card'));
+      aria(this, (name || tag ? (name || tag) + ' component card' : 'Component card'));
     }
 
     if (tag || name || status) {
-      const head = document.createElement('div');
-      head.className = 'sem-component-head';
-      head.setAttribute('data-sem-chrome', '');
+      const head = mk(document, 'div', 'sem-component-head');
+      chrome(head);
       if (tag) {
         const code = document.createElement('code');
         code.className = 'sem-component-tag';
@@ -54,14 +54,12 @@ export class SemComponent extends SemElement {
         head.appendChild(code);
       }
       if (name) {
-        const n = document.createElement('span');
-        n.className = 'sem-component-name';
+        const n = mk(document, 'span', 'sem-component-name');
         n.textContent = name;
         head.appendChild(n);
       }
       if (status) {
-        const s = document.createElement('span');
-        s.className = 'sem-component-status';
+        const s = mk(document, 'span', 'sem-component-status');
         s.setAttribute('data-status', status);
         s.textContent = status;
         head.appendChild(s);
@@ -70,12 +68,10 @@ export class SemComponent extends SemElement {
     }
 
     if (type || source || labels.length > 0) {
-      const meta = document.createElement('div');
-      meta.className = 'sem-component-meta';
-      meta.setAttribute('data-sem-chrome', '');
+      const meta = mk(document, 'div', 'sem-component-meta');
+      chrome(meta);
       if (type) {
-        const t = document.createElement('span');
-        t.className = 'sem-component-type';
+        const t = mk(document, 'span', 'sem-component-type');
         t.textContent = type;
         meta.appendChild(t);
       }
@@ -88,7 +84,7 @@ export class SemComponent extends SemElement {
       if (labels.length > 0) {
         const ul = document.createElement('ul');
         ul.className = 'sem-component-labels';
-        ul.setAttribute('aria-label', 'Labels');
+        aria(ul, 'Labels');
         for (const l of labels) {
           const li = document.createElement('li');
           li.textContent = l;
@@ -99,7 +95,7 @@ export class SemComponent extends SemElement {
       this.appendChild(meta);
     }
 
-    this.setAttribute('data-sem-upgraded', '');
+    up(this);
   }
 }
 

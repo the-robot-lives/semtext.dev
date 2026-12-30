@@ -17,8 +17,10 @@ defmodule SemtextWeb.Hologram.Components.AnnotateWidget do
   `proposals.semtext.dev` is not in the `semtext` annotate site's
   allowed_origins.
 
-  CSP: semtext sends none, so nothing to extend. If one is ever added it needs
-  script-src https://cdn.derobot.is; connect-src
+  CSP: hologram 0.13.x sends its default strict policy with every page and
+  stamps the nonce on this script tag server-side; 'strict-dynamic' lets it
+  load its lazy chunks, and connections are unrestricted. If the policy is
+  ever extended it needs script-src https://cdn.derobot.is; connect-src
   https://annotate-srv.therobotlives.com wss://annotate-srv.therobotlives.com
   https://annotate-files.therobotlives.com https://cdn.derobot.is; img-src
   https://annotate-files.therobotlives.com data: blob:.

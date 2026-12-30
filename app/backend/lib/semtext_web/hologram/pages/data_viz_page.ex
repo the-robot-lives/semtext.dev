@@ -32,6 +32,11 @@ defmodule SemtextWeb.Hologram.Pages.DataVizPage do
       "The sem-data-visualizer family live: tables from inline Markdown, CSV and YAML sources, per-column typed sort, named views, a declarative join, and an editable default query — served by the reading bundle.",
     canonical: "https://semtext.dev/dataviz/"
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :fleet_html, :any
+  state :groups, :any
+  state :ops_html, :any
+
   # Build-time authored SemText (never user input). Kept as raw strings in
   # module attributes on purpose: they contain no `</script>` bytes, so
   # they are safe to carry in page state and the hydration payload (the
@@ -39,11 +44,11 @@ defmodule SemtextWeb.Hologram.Pages.DataVizPage do
   @fleet_html ~S"""
   <sem-data-visualizer id="dv-fleet">
     <sem-data-source data-name="Fleet" data-views="all=*; operators=name, replicas" data-view="all">| name   | region | port | replicas |
-|--------|--------|------|----------|
-| auth   | eu     | 8080 | 3        |
-| billing| us     | 8443 | 2        |
-| pages  | ap     | 3000 | 2        |
-| search | eu     | 9200 | 5        |</sem-data-source>
+  |--------|--------|------|----------|
+  | auth   | eu     | 8080 | 3        |
+  | billing| us     | 8443 | 2        |
+  | pages  | ap     | 3000 | 2        |
+  | search | eu     | 9200 | 5        |</sem-data-source>
   </sem-data-visualizer>
   """
 

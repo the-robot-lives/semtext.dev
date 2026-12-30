@@ -28,6 +28,11 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseDraftamoPage do
     canonical: "https://semtext.dev/showcase/draftamo/",
     load_semtext_bundle: true
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <h1 data-kind="title">TRD Unity-parity 3D UML workspace</h1>

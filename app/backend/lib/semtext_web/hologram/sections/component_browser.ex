@@ -4,6 +4,16 @@ defmodule SemtextWeb.Hologram.Sections.ComponentBrowser do
   Mirrors the source ComponentBrowser navigation pattern (without React).
   """
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :categories, :any
+  state :category, :any
+  state :category_slug, :any
+  state :entries, :any
+  state :entry, :any
+  state :entry_id, :any
+  state :sample_tokens, :any
+  state :search, :any
+  state :spacing_steps, :any
 
   alias Semtext.StyleGuide.ComponentCatalog
 

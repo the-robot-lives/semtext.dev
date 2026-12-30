@@ -29,6 +29,19 @@ defmodule SemtextWeb.Hologram.Pages.TkSmokePage do
 
   route "/tk-smoke"
   layout MainLayout, page_title: "tobor-kit smoke"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :at, :any
+  state :event_count, :any
+  state :faq_items, :any
+  state :id, :any
+  state :last_event, :any
+  state :msg_seq, :any
+  state :participant, :any
+  state :personas, :any
+  state :role, :any
+  state :text, :any
+  state :thread_messages, :any
+  state :thread_participants, :any
 
   def init(_params, component, _server) do
     put_state(component,
@@ -36,7 +49,10 @@ defmodule SemtextWeb.Hologram.Pages.TkSmokePage do
       event_count: 0,
       faq_items: [
         %{"question" => "What is tobor-kit?", "answer" => "An agent-guide component kit."},
-        %{"question" => "Why a smoke page?", "answer" => "Browser-proof the interactive contract."}
+        %{
+          "question" => "Why a smoke page?",
+          "answer" => "Browser-proof the interactive contract."
+        }
       ],
       personas: [
         %{"id" => "sheggoth", "name" => "Sheggoth", "handle" => "@sheggoth"},
@@ -109,7 +125,11 @@ defmodule SemtextWeb.Hologram.Pages.TkSmokePage do
   end
 
   def action(:tobor_mode_change, params, component) do
-    handle_event(component, "tobor-mode-change", params.mode <> " (was " <> params.previous <> ")")
+    handle_event(
+      component,
+      "tobor-mode-change",
+      params.mode <> " (was " <> params.previous <> ")"
+    )
   end
 
   def action(:persona_select, params, component) do

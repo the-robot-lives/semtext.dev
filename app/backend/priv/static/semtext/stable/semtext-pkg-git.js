@@ -9,17 +9,17 @@ function oe(e) {
   for (let g = 0; g < t; g += 64) {
     for (let m = 0; m < 16; m++) i[m] = s.getUint32(g + m * 4);
     for (let m = 16; m < 80; m++) {
-      const $ = i[m - 3] ^ i[m - 8] ^ i[m - 14] ^ i[m - 16];
-      i[m] = $ << 1 | $ >>> 31;
+      const b = i[m - 3] ^ i[m - 8] ^ i[m - 14] ^ i[m - 16];
+      i[m] = b << 1 | b >>> 31;
     }
-    let c = a, h = l, p = f, w = u, b = d;
+    let c = a, h = l, p = f, w = u, $ = d;
     for (let m = 0; m < 80; m++) {
-      let $, y;
-      m < 20 ? ($ = h & p | ~h & w, y = W[0]) : m < 40 ? ($ = h ^ p ^ w, y = W[1]) : m < 60 ? ($ = h & p | h & w | p & w, y = W[2]) : ($ = h ^ p ^ w, y = W[3]);
-      const S = (c << 5 | c >>> 27) + $ + b + y + i[m] | 0;
-      b = w, w = p, p = h << 30 | h >>> 2, h = c, c = S;
+      let b, y;
+      m < 20 ? (b = h & p | ~h & w, y = W[0]) : m < 40 ? (b = h ^ p ^ w, y = W[1]) : m < 60 ? (b = h & p | h & w | p & w, y = W[2]) : (b = h ^ p ^ w, y = W[3]);
+      const S = (c << 5 | c >>> 27) + b + $ + y + i[m] | 0;
+      $ = w, w = p, p = h << 30 | h >>> 2, h = c, c = S;
     }
-    a = a + c | 0, l = l + h | 0, f = f + p | 0, u = u + w | 0, d = d + b | 0;
+    a = a + c | 0, l = l + h | 0, f = f + p | 0, u = u + w | 0, d = d + $ | 0;
   }
   return [a, l, f, u, d].map((g) => (g >>> 0).toString(16).padStart(8, "0")).join("");
 }
@@ -35,24 +35,24 @@ function N(e) {
 function ie(e, n, t, r, s, o) {
   const i = r - t, a = o - s;
   if (i === 0 && a === 0) return [];
-  if (i === 0) return n.slice(s, o).map((w, b) => ({ type: "add", bLine: s + b, text: w }));
-  if (a === 0) return e.slice(t, r).map((w, b) => ({ type: "del", aLine: t + b, text: w }));
+  if (i === 0) return n.slice(s, o).map((w, $) => ({ type: "add", bLine: s + $, text: w }));
+  if (a === 0) return e.slice(t, r).map((w, $) => ({ type: "del", aLine: t + $, text: w }));
   if (i + a > re)
     return [
-      ...e.slice(t, r).map((w, b) => ({ type: "del", aLine: t + b, text: w })),
-      ...n.slice(s, o).map((w, b) => ({ type: "add", bLine: s + b, text: w }))
+      ...e.slice(t, r).map((w, $) => ({ type: "del", aLine: t + $, text: w })),
+      ...n.slice(s, o).map((w, $) => ({ type: "add", bLine: s + $, text: w }))
     ];
   const l = i + a, f = l, u = new Int32Array(2 * l + 3), d = [];
   let g = -1;
   e: for (let w = 0; w <= l; w++) {
     d.push(u.slice());
-    for (let b = -w; b <= w; b += 2) {
+    for (let $ = -w; $ <= w; $ += 2) {
       let m;
-      b === -w || b !== w && u[f + b - 1] < u[f + b + 1] ? m = u[f + b + 1] : m = u[f + b - 1] + 1;
-      let $ = m - b;
-      for (; m < i && $ < a && e[t + m] === n[s + $]; )
-        m++, $++;
-      if (u[f + b] = m, m >= i && $ >= a) {
+      $ === -w || $ !== w && u[f + $ - 1] < u[f + $ + 1] ? m = u[f + $ + 1] : m = u[f + $ - 1] + 1;
+      let b = m - $;
+      for (; m < i && b < a && e[t + m] === n[s + b]; )
+        m++, b++;
+      if (u[f + $] = m, m >= i && b >= a) {
         g = w;
         break e;
       }
@@ -62,7 +62,7 @@ function ie(e, n, t, r, s, o) {
   const c = [];
   let h = i, p = a;
   for (let w = g; w > 0; w--) {
-    const b = d[w], m = h - p, $ = m === -w || m !== w && b[f + m - 1] < b[f + m + 1] ? m + 1 : m - 1, y = b[f + $], S = y - $;
+    const $ = d[w], m = h - p, b = m === -w || m !== w && $[f + m - 1] < $[f + m + 1] ? m + 1 : m - 1, y = $[f + b], S = y - b;
     for (; h > y && p > S; )
       h--, p--, c.push({ type: "eq", aLine: t + h, bLine: s + p, text: e[t + h] });
     h === y ? (p--, c.push({ type: "add", bLine: s + p, text: n[s + p] })) : (h--, c.push({ type: "del", aLine: t + h, text: e[t + h] }));
@@ -110,15 +110,15 @@ function ae(e, n, t) {
     const u = Math.max(0, l - n), d = Math.min(e.length - 1, f + n);
     let g = 0, c = 0, h = -1, p = -1;
     const w = [];
-    for (let b = u; b <= d; b++) {
-      const m = e[b];
+    for (let $ = u; $ <= d; $++) {
+      const m = e[$];
       m.type === "add" ? (w.push({ marker: "+", op: m }), c++, p === -1 && (p = m.bLine ?? 0)) : m.type === "del" ? (w.push({ marker: "-", op: m }), g++, h === -1 && (h = m.aLine ?? 0)) : (w.push({ marker: " ", op: m }), g++, c++, h === -1 && (h = m.aLine ?? 0), p === -1 && (p = m.bLine ?? 0));
     }
     a.push(
       `@@ -${g === 0 ? 0 : h + 1},${g} +${c === 0 ? 0 : p + 1},${c} @@`
     );
-    for (const { marker: b, op: m } of w)
-      a.push(b + m.text), (b === "-" && !t.aEndsNewline && m.aLine === t.aLen - 1 || b === "+" && !t.bEndsNewline && m.bLine === t.bLen - 1) && a.push(H);
+    for (const { marker: $, op: m } of w)
+      a.push($ + m.text), ($ === "-" && !t.aEndsNewline && m.aLine === t.aLen - 1 || $ === "+" && !t.bEndsNewline && m.bLine === t.bLen - 1) && a.push(H);
   }
   return a;
 }
@@ -663,28 +663,28 @@ function Ae(e, n) {
           c.out(d.usage);
           return;
         }
-        c.err(`loading ${e.name}…`);
+        (c.note ?? c.err).call(c, `loading ${e.name}…`);
         const p = c.err, w = c.exit;
-        let b = !1, m = !1;
-        const $ = () => {
-          c.err = p, c.exit = w, m || w(b ? 1 : 0);
+        let $ = !1, m = !1;
+        const b = () => {
+          c.err = p, c.exit = w, c.unnote?.(), m || w($ ? 1 : 0);
         };
         return f().then((y) => {
           if (!y) {
-            c.err(`${d.name}: package chunk failed to load (${t})`), c.exit(1);
+            b(), c.err(`${d.name}: package chunk failed to load (${t})`), c.exit(1);
             return;
           }
           const S = g();
           if (S === void 0) {
-            c.err(`${d.name}: package chunk ${t} does not provide it`), c.exit(70);
+            b(), c.err(`${d.name}: package chunk ${t} does not provide it`), c.exit(70);
             return;
           }
           return c.err = (D) => {
-            b = !0, p(D);
+            $ = !0, p(D);
           }, c.exit = (D) => {
             m = !0, w(D);
-          }, Promise.resolve(S.run(c)).then($, (D) => {
-            throw $(), D;
+          }, Promise.resolve(S.run(c)).then(b, (D) => {
+            throw b(), D;
           });
         });
       },
@@ -927,14 +927,14 @@ function je(e) {
 }
 function Ne(e, n, t) {
   let r = null, s = !1, o = !1, i = !1;
-  for (let $ = 0; $ < n.length; $++) {
-    const y = n[$];
-    if ((y === "-m" || y === "--message") && $ + 1 < n.length)
-      r = n[++$];
+  for (let b = 0; b < n.length; b++) {
+    const y = n[b];
+    if ((y === "-m" || y === "--message") && b + 1 < n.length)
+      r = n[++b];
     else if (/^-[a-z]+$/i.test(y) && y.includes("m")) {
       o === !1 && (o = y.slice(1).includes("a"));
       const S = y.slice(y.indexOf("m") + 1);
-      S.length > 0 ? r = S : $ + 1 < n.length && (r = n[++$]);
+      S.length > 0 ? r = S : b + 1 < n.length && (r = n[++b]);
     } else if (y.startsWith("-m") && y.length > 2)
       r = y.slice(2);
     else if (y === "--amend")
@@ -968,8 +968,8 @@ hint: semtext git cannot open an editor — pass -m <message>`);
   }
   const f = s ? T(l, t.readObject(l).payload).parents[0] ?? null : l, u = t.commitTree(f), d = t.readIndex(), g = U(
     u,
-    new Map([...d].map(([$, y]) => [$, y.sha])),
-    ($) => t.objectText($)
+    new Map([...d].map(([b, y]) => [b, y.sha])),
+    (b) => t.objectText(b)
   );
   if (g.length === 0 && !i) {
     e.out(`On branch ${t.currentBranch()}`), e.out("nothing to commit, working tree clean"), e.exit(1);
@@ -988,12 +988,12 @@ hint: semtext git cannot open an editor — pass -m <message>`);
     })
   );
   t.writeRef(t.currentBranch(), w);
-  const b = t.currentBranch(), m = f === null ? " (root-commit)" : "";
-  if (e.out(`[${b}${m} ${w.slice(0, 7)}] ${r.split(`
+  const $ = t.currentBranch(), m = f === null ? " (root-commit)" : "";
+  if (e.out(`[${$}${m} ${w.slice(0, 7)}] ${r.split(`
 `)[0]}`), g.length > 0) {
-    for (const $ of se(g)) e.out($);
-    for (const $ of g)
-      $.old.sha === null && e.out(` create mode 100644 ${$.path}`), $.neu.sha === null && e.out(` delete mode 100644 ${$.path}`);
+    for (const b of se(g)) e.out(b);
+    for (const b of g)
+      b.old.sha === null && e.out(` create mode 100644 ${b.path}`), b.neu.sha === null && e.out(` delete mode 100644 ${b.path}`);
   }
   e.exit(0);
 }
@@ -1216,12 +1216,12 @@ function F(e, n, t, r, s) {
   for (const h of g) {
     const p = i.get(h), w = a.get(h);
     if (p === w) continue;
-    const b = f.get(h)?.sha, m = l.get(h), $ = m === void 0 ? void 0 : L(m);
-    if (p === void 0 && b === void 0 && $ !== void 0) {
+    const $ = f.get(h)?.sha, m = l.get(h), b = m === void 0 ? void 0 : L(m);
+    if (p === void 0 && $ === void 0 && b !== void 0) {
       d.push(h);
       continue;
     }
-    ((b ?? null) !== (p ?? null) || ($ ?? null) !== (p ?? null)) && u.push(h);
+    (($ ?? null) !== (p ?? null) || (b ?? null) !== (p ?? null)) && u.push(h);
   }
   if (u.length > 0 || d.length > 0) {
     if (u.length > 0) {

@@ -12,6 +12,20 @@ defmodule SemtextWeb.Hologram.Pages.ProfilePage do
   layout MainLayout, page_title: "Profile"
   # Profile/settings stay reachable for invite-gated users (decision 3).
   middleware RequireAuth, invite: :exempt
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :confirm_password, :any
+  state :current_password, :any
+  state :error, :any
+  state :loading, :any
+  state :message, :any
+  state :mobile_phone, :any
+  state :new_password, :any
+  state :organizations, :any
+  state :password_error, :any
+  state :password_loading, :any
+  state :password_message, :any
+  state :user, :any
+  state :user_name, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_params, component, server) do

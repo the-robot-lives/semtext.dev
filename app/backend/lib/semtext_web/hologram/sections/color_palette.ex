@@ -10,6 +10,10 @@ defmodule SemtextWeb.Hologram.Sections.ColorPalette do
   alias Semtext.StyleGuide.ThemeData
 
   prop :theme_slug, :string, default: "style-guide"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :palette, :any
+  state :semantic, :any
+  state :tab, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(props, component, _server), do: do_init(props, component)

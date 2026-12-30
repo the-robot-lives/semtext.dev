@@ -18,6 +18,8 @@ defmodule SemtextWeb.Hologram.Components.Site.ThemeSwitcher do
   @slugs ~w(minimal-tech-light nocturne-console organic-warm editorial-settings newsprint)
 
   prop :themes, :list, required: true
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :active, :any
 
   def init(_props, component, _server) do
     put_state(component, active: nil)

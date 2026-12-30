@@ -12,11 +12,15 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseIndexPage do
   alias SemtextWeb.Hologram.Layouts.SiteLayout
 
   route "/showcase"
+
   layout SiteLayout,
     page_title: "Showcase — SemText",
     description:
       "Real use cases worked in SemText: repo guidance, documentation, onboarding, agent records, command and skill files, data viewers, embedding and the interactive shell — every example is authored SemText, rendered live.",
     canonical: "https://semtext.dev/showcase/"
+
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :items, :any
 
   def init(_params, component, _server) do
     put_state(component, items: Showcase.items())

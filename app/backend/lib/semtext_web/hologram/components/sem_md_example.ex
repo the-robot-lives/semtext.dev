@@ -31,6 +31,12 @@ defmodule SemtextWeb.Hologram.Components.SemMdExample do
   prop :spec_json, :string, required: true
   prop :copy_js, :string, default: ""
   prop :save_js, :string, default: ""
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :copied, :any
+  state :saved, :any
+  state :view, :any
+  state :copy_js_st, :any
+  state :save_js_st, :any
 
   def init(props, component, _server), do: do_init(props, component)
   def init(props, component), do: do_init(props, component)
@@ -40,8 +46,8 @@ defmodule SemtextWeb.Hologram.Components.SemMdExample do
       view: "render",
       copied: false,
       saved: false,
-      copy_js: Map.get(props, :copy_js, ""),
-      save_js: Map.get(props, :save_js, "")
+      copy_js_st: Map.get(props, :copy_js, ""),
+      save_js_st: Map.get(props, :save_js, "")
     )
   end
 
@@ -50,12 +56,12 @@ defmodule SemtextWeb.Hologram.Components.SemMdExample do
   end
 
   def action(:copy, _params, component) do
-    Hologram.JS.exec(component.state.copy_js)
+    Hologram.JS.exec(component.state.copy_js_st)
     put_state(component, copied: true)
   end
 
   def action(:save, _params, component) do
-    Hologram.JS.exec(component.state.save_js)
+    Hologram.JS.exec(component.state.save_js_st)
     put_state(component, saved: true)
   end
 

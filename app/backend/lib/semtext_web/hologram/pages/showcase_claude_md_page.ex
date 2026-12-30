@@ -25,6 +25,11 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseClaudeMdPage do
       "Repo guidance as a SemText document: the agent record, the procedure and the invariants an agent must keep — one file the model reads and a contributor browses.",
     canonical: "https://semtext.dev/showcase/claude-md/"
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <agent>

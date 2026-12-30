@@ -1,3 +1,4 @@
+import { aria } from '../shared/mkelem.js';
 import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { ansiSpans, type AnsiSpan } from './ansi/index.js';
 import { SemElement } from '../lit/base.js';
@@ -383,7 +384,7 @@ export class SemTerminal extends SemElement {
   /** Default accessible name/role when the author gave none (WCAG). The
    * subclass overrides to supply its own default label. */
   protected applyAccessibleDefaults(): void {
-    if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'Terminal');
+    if (!this.hasAttribute('aria-label')) aria(this, 'Terminal');
     if (!this.hasAttribute('role')) this.setAttribute('role', 'region');
   }
 
@@ -1503,7 +1504,16 @@ export class SemTerminal extends SemElement {
     // bracket above covers only the synchronous prefix — side channels
     // fired inside the continuation attribute to whoever runs then.
     if (outcome instanceof Promise) {
-      void outcome.then((result) => this.#applyExecResult(session, result, value));
+      void outcome.then(
+        (result) => this.#applyExecResult(session, result, value),
+        // A REJECTED exec (Robot Reviews SEMTEX-071): the lab wrapper has
+        // already dispatched its sem-shell:command with status 1; swallow
+        // here so the rejection never surfaces unhandled. Debug-level trace
+        // keeps UNEXPECTED bugs from vanishing silently (Robot Reviews #115).
+        (error: unknown) => {
+          console.debug('[sem-terminal] exec rejection reported as status 1:', error);
+        },
+      );
       return;
     }
     this.#applyExecResult(session, outcome, value);

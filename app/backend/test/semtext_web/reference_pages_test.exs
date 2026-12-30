@@ -127,10 +127,10 @@ defmodule SemtextWeb.ReferencePagesTest do
 
   # Regression: the semext-sig-traces authored example embeds a
   # `<script type="application/json">…</script>` block, and Hologram
-  # serializes component props/state into the pageMountData <script>
-  # block without escaping `</` — the literal close-tag inside the
-  # example ended the state script early and dumped serialized state
-  # (componentRegistry: Type.map(…)…) onto the rendered page.
+  # serializes component props/state into the hologram-boot-data <script>
+  # block (the 0.13.x mount-data carrier, JSON inside) without escaping
+  # `</` — the literal close-tag inside the example ended the state
+  # script early and dumped serialized state onto the rendered page.
   describe "GET /reference/semext-sig-traces (pageMountData integrity)" do
     setup %{conn: conn}, do: {:ok, conn: get(conn, "/reference/semext-sig-traces")}
 
@@ -146,11 +146,15 @@ defmodule SemtextWeb.ReferencePagesTest do
 
     test "serialized state script is never terminated early", %{conn: conn} do
       body = html_response(conn, 200)
-      offset = elem(:binary.match(body, "pageMountData"), 0)
+      # hologram 0.13.x carries the serialized state in the boot-data JSON
+      # block; subReceiptDrops sorts after componentRegistry/pageModule/
+      # pageParams in the field map, so a `</` that ended the block early
+      # would cut the segment before it and fail this assert.
+      offset = elem(:binary.match(body, "hologram-boot-data"), 0)
       tail = binary_part(body, offset, byte_size(body) - offset)
       close = elem(:binary.match(tail, "</script>"), 0)
-      # The first close-tag after pageMountData must be the state script's
-      # own — the emitted state runs to completion before it.
+      # The first close-tag after the boot-data marker must be the state
+      # script's own — the emitted state runs to completion before it.
       assert binary_part(tail, 0, close) =~ "subReceiptDrops"
     end
   end

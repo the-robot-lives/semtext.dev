@@ -22,6 +22,11 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseAgentPage do
       "An agent record in SemText: name, bio and instructions as machine-facing metadata, plus the facts the agent answers from, each with a citable id.",
     canonical: "https://semtext.dev/showcase/agent/"
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <agent>

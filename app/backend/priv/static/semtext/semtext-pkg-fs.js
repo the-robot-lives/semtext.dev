@@ -16,12 +16,12 @@ function se(e, n) {
   const s = H(e.name), t = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map();
   for (const l of e.commands)
     l.man !== void 0 && a.set(l.name, l.man);
-  let u = !1, h = !1, m = null;
+  let d = !1, h = !1, m = null;
   const c = () => (m ??= n().then(
     (l) => {
       for (const o of l.commands) t.set(o.name, o);
-      for (const [o, d] of Object.entries(l.manPages ?? {})) r.set(o, d);
-      return u = !0, !0;
+      for (const [o, u] of Object.entries(l.manPages ?? {})) r.set(o, u);
+      return d = !0, !0;
     },
     () => (h = !0, !1)
   ), m), i = (l) => {
@@ -30,44 +30,44 @@ function se(e, n) {
       name: l.name,
       // Help/completion surfaces read the stub's line — never the chunk.
       usage: l.usage,
-      run(d) {
+      run(u) {
         const f = o();
         if (f !== void 0)
-          return f.run(d);
-        if (ne(d.args)) {
-          d.out(l.usage);
+          return f.run(u);
+        if (ne(u.args)) {
+          u.out(l.usage);
           return;
         }
-        d.err(`loading ${e.name}…`);
-        const p = d.err, g = d.exit;
+        (u.note ?? u.err).call(u, `loading ${e.name}…`);
+        const p = u.err, g = u.exit;
         let N = !1, M = !1;
         const E = () => {
-          d.err = p, d.exit = g, M || g(N ? 1 : 0);
+          u.err = p, u.exit = g, u.unnote?.(), M || g(N ? 1 : 0);
         };
         return c().then((T) => {
           if (!T) {
-            d.err(`${l.name}: package chunk failed to load (${s})`), d.exit(1);
+            E(), u.err(`${l.name}: package chunk failed to load (${s})`), u.exit(1);
             return;
           }
           const v = o();
           if (v === void 0) {
-            d.err(`${l.name}: package chunk ${s} does not provide it`), d.exit(70);
+            E(), u.err(`${l.name}: package chunk ${s} does not provide it`), u.exit(70);
             return;
           }
-          return d.err = (b) => {
+          return u.err = (b) => {
             N = !0, p(b);
-          }, d.exit = (b) => {
+          }, u.exit = (b) => {
             M = !0, g(b);
-          }, Promise.resolve(v.run(d)).then(E, (b) => {
+          }, Promise.resolve(v.run(u)).then(E, (b) => {
             throw E(), b;
           });
         });
       },
-      complete(d) {
-        return o()?.complete?.(d) ?? [];
+      complete(u) {
+        return o()?.complete?.(u) ?? [];
       },
-      app(d) {
-        return o()?.app?.(d) ?? null;
+      app(u) {
+        return o()?.app?.(u) ?? null;
       }
     };
   };
@@ -75,8 +75,8 @@ function se(e, n) {
     name: e.name,
     commands: e.commands.map(i),
     ensure: c,
-    loaded: () => u,
-    state: () => u ? "resident" : h ? "failed" : "loading",
+    loaded: () => d,
+    state: () => d ? "resident" : h ? "failed" : "loading",
     manNames: () => /* @__PURE__ */ new Set([...r.keys(), ...a.keys()]),
     manPage: (l) => r.get(l) ?? a.get(l) ?? null,
     supersedes: new Set(e.supersedes ?? [])
@@ -345,9 +345,9 @@ function B(e) {
   if (Math.abs(e) < 1024) return String(e);
   const s = ["K", "M", "G", "T", "P", "E"];
   let t = e, r = "";
-  for (const u of s) {
+  for (const d of s) {
     if (Math.abs(t) < 1024) break;
-    t /= 1024, r = u;
+    t /= 1024, r = d;
   }
   return `${Math.abs(t) < 10 ? Math.round(t * 10) / 10 : Math.round(t)}${r}`;
 }
@@ -355,16 +355,16 @@ const k = (e, n) => {
   e.err(`Try '${n} --help' for more information.`);
 };
 function w(e, n, s, t) {
-  const { flagLetters: r = "", valueLetters: a = "", longFlags: u = [], longValues: h = [] } = t, m = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new Map(), i = [], l = (f, p) => (e.err(`${n}: ${f}${p === "" ? "" : ` '${p}'`}`), k(e, n), e.exit(1), null);
-  let o = 0, d = !1;
+  const { flagLetters: r = "", valueLetters: a = "", longFlags: d = [], longValues: h = [] } = t, m = /* @__PURE__ */ new Set(), c = /* @__PURE__ */ new Map(), i = [], l = (f, p) => (e.err(`${n}: ${f}${p === "" ? "" : ` '${p}'`}`), k(e, n), e.exit(1), null);
+  let o = 0, u = !1;
   for (; o < s.length; ) {
     const f = s[o];
-    if (d || f === "-" || /^-\d/.test(f) || /^-\.\d/.test(f) || !f.startsWith("-")) {
+    if (u || f === "-" || /^-\d/.test(f) || /^-\.\d/.test(f) || !f.startsWith("-")) {
       i.push(f), o++;
       continue;
     }
     if (f === "--") {
-      d = !0, o++;
+      u = !0, o++;
       continue;
     }
     if (f === "--help") {
@@ -377,7 +377,7 @@ function w(e, n, s, t) {
         const N = p !== -1 ? f.slice(p + 1) : s[++o];
         if (N === void 0) return l(`option '${g}' requires an argument`, g);
         c.set(g, N);
-      } else if (u.includes(g))
+      } else if (d.includes(g))
         m.add(g);
       else
         return l("unrecognized option", f);
@@ -414,13 +414,13 @@ function ie(e) {
   return n(6) + n(3) + n(0);
 }
 const le = (e) => e.toString(8).padStart(4, "0");
-function x(e, n) {
+function J(e, n) {
   const s = e.vfs.backendFor(A(e, n));
   return s ? { id: s.id, mountpoint: s.mountpoint } : { id: "memory", mountpoint: "/" };
 }
-function J(e, n) {
+function Z(e, n) {
   const s = e.vfs.nodeAt(n);
-  return s === null ? 0 : s.kind === "file" ? L(s.content) : s.children.reduce((t, r) => t + J(e, e.vfs.resolve(n, r.name)), 0);
+  return s === null ? 0 : s.kind === "file" ? L(s.content) : s.children.reduce((t, r) => t + Z(e, e.vfs.resolve(n, r.name)), 0);
 }
 const ue = {
   name: "mv",
@@ -449,13 +449,13 @@ const ue = {
       e.err(`mv: missing destination file operand after '${t[0]}'`), e.exit(1);
       return;
     }
-    const r = t[t.length - 1], a = A(e, r), u = t.slice(0, -1), h = e.vfs.nodeAt(a);
-    if (u.length > 1 && h?.kind !== "dir") {
+    const r = t[t.length - 1], a = A(e, r), d = t.slice(0, -1), h = e.vfs.nodeAt(a);
+    if (d.length > 1 && h?.kind !== "dir") {
       e.err(`mv: target '${r}' is not a directory`), e.exit(1);
       return;
     }
     let m = !1;
-    for (const c of u) {
+    for (const c of d) {
       const i = A(e, c), l = e.vfs.nodeAt(i);
       if (l === null) {
         j(e, "mv", c, "cannot stat"), m = !0;
@@ -564,12 +564,12 @@ const ue = {
       e.err(`chmod: missing operand after '${r}'`), e.exit(1);
       return;
     }
-    const u = /^(?:0o)?([0-7]{3,4})$/.exec(r);
-    if (u === null) {
+    const d = /^(?:0o)?([0-7]{3,4})$/.exec(r);
+    if (d === null) {
       e.err(`chmod: invalid mode: '${r}'`), e.err("chmod: this build accepts octal modes only (symbolic modes are not implemented)"), e.exit(1);
       return;
     }
-    const h = parseInt(u[1], 8) & 511;
+    const h = parseInt(d[1], 8) & 511;
     let m = !1;
     const c = (i, l) => {
       const o = e.vfs.nodeAt(i);
@@ -578,7 +578,7 @@ const ue = {
         return;
       }
       if (O.set(i, h), s.has("-R") && o.kind === "dir")
-        for (const d of e.vfs.list(i)) c(e.vfs.resolve(i, d.name), `${l.replace(/\/+$/, "")}/${d.name}`);
+        for (const u of e.vfs.list(i)) c(e.vfs.resolve(i, u.name), `${l.replace(/\/+$/, "")}/${u.name}`);
     };
     for (const i of a) c(A(e, i), i);
     m && e.exit(1);
@@ -599,14 +599,14 @@ const ue = {
       return;
     }
     let r = !1;
-    t.forEach((a, u) => {
+    t.forEach((a, d) => {
       const h = A(e, a), m = e.vfs.nodeAt(h);
       if (m === null) {
         e.err(`stat: cannot stat '${a}': No such file or directory`), r = !0;
         return;
       }
-      u > 0 && e.out("");
-      const c = m.kind === "file" ? L(m.content) : 4096, i = m.kind === "dir" ? "directory" : "regular file", l = oe(e, h, m), o = x(e, h);
+      d > 0 && e.out("");
+      const c = m.kind === "file" ? L(m.content) : 4096, i = m.kind === "dir" ? "directory" : "regular file", l = oe(e, h, m), o = J(e, h);
       e.out(`  File: ${h}`), e.out(`  Size: ${c}${" ".repeat(Math.max(1, 13 - String(c).length))}Kind: ${i}`), e.out(`Access: (${le(l)}/${ie(l)})`), e.out(`Backend: ${o.id} (${o.mountpoint})`);
     }), r && e.exit(1);
   }
@@ -637,17 +637,17 @@ const ue = {
       }
       a = m;
     }
-    const u = r.length > 0 ? r : ["."];
+    const d = r.length > 0 ? r : ["."];
     let h = !1;
-    for (const m of u) {
+    for (const m of d) {
       const c = A(e, m), i = e.vfs.nodeAt(c);
       if (i === null) {
         e.err(`tree: ${m}: No such file or directory`), h = !0;
         continue;
       }
       let l = 0, o = 0;
-      const d = (N) => (s.has("-a") || !N.name.startsWith(".")) && (!s.has("-d") || N.kind === "dir"), f = (N, M, E) => {
-        const T = N.children.filter(d).sort((v, b) => v.name.localeCompare(b.name));
+      const u = (N) => (s.has("-a") || !N.name.startsWith(".")) && (!s.has("-d") || N.kind === "dir"), f = (N, M, E) => {
+        const T = N.children.filter(u).sort((v, b) => v.name.localeCompare(b.name));
         T.forEach((v, b) => {
           const $ = b === T.length - 1;
           e.out(M + ($ ? "└── " : "├── ") + v.name + (v.kind === "dir" ? "/" : "")), v.kind === "file" ? o++ : l++, v.kind === "dir" && E + 1 < a && f(v, M + ($ ? "    " : "│   "), E + 1);
@@ -679,10 +679,10 @@ const ue = {
       return;
     }
     const r = t.length > 0 ? t : ["."];
-    let a = !1, u = "";
+    let a = !1, d = "";
     const h = (i) => {
       const l = e.vfs.nodeAt(i);
-      return l === null ? -1 : l.kind === "file" ? L(l.content) : l.children.reduce((o, d) => o + Math.max(0, h(e.vfs.resolve(i, d.name))), 0);
+      return l === null ? -1 : l.kind === "file" ? L(l.content) : l.children.reduce((o, u) => o + Math.max(0, h(e.vfs.resolve(i, u.name))), 0);
     }, m = (i, l) => {
       const o = h(i);
       if (o < 0) {
@@ -697,16 +697,16 @@ const ue = {
         return;
       }
       if (o.kind === "file") {
-        (l === u || s.has("-a")) && m(i, l);
+        (l === d || s.has("-a")) && m(i, l);
         return;
       }
-      for (const d of o.children)
-        c(e.vfs.resolve(i, d.name), l + (l.endsWith("/") ? "" : "/") + d.name);
+      for (const u of o.children)
+        c(e.vfs.resolve(i, u.name), l + (l.endsWith("/") ? "" : "/") + u.name);
       m(i, l);
     };
     for (const i of r) {
       const l = A(e, i);
-      s.has("-s") ? m(l, i) : (u = i, c(l, i));
+      s.has("-s") ? m(l, i) : (d = i, c(l, i));
     }
     a && e.exit(1);
   }
@@ -732,7 +732,7 @@ const ue = {
     const r = /* @__PURE__ */ new Map();
     if (t.length > 0)
       for (const i of t) {
-        const l = x(e, i);
+        const l = J(e, i);
         r.set(l.mountpoint, l);
       }
     else {
@@ -740,10 +740,10 @@ const ue = {
         r.set(i, { id: l.id, mountpoint: i });
       r.size === 0 && r.set("/", { id: "memory", mountpoint: "/" });
     }
-    const a = [...r.values()].map((i) => ({ ...i, used: J(e, i.mountpoint) })), u = (i) => s.has("-h") ? B(i) : String(i), h = (i, l) => i + " ".repeat(Math.max(1, l - i.length)), m = Math.max(10, ...a.map((i) => i.id.length)), c = Math.max(4, ...a.map((i) => u(i.used).length));
+    const a = [...r.values()].map((i) => ({ ...i, used: Z(e, i.mountpoint) })), d = (i) => s.has("-h") ? B(i) : String(i), h = (i, l) => i + " ".repeat(Math.max(1, l - i.length)), m = Math.max(10, ...a.map((i) => i.id.length)), c = Math.max(4, ...a.map((i) => d(i.used).length));
     e.out(h("Filesystem", m + 2) + h("Used", c + 2) + "Avail Capacity Mounted on");
     for (const i of a)
-      e.out(h(i.id, m + 2) + h(u(i.used), c + 2) + h("-", 6) + h("-", 9) + i.mountpoint);
+      e.out(h(i.id, m + 2) + h(d(i.used), c + 2) + h("-", 6) + h("-", 9) + i.mountpoint);
   }
 }, ye = `PNG\r
 
@@ -796,16 +796,16 @@ const ve = {
       if (r === "-")
         a = X("-", e.stdin ?? "");
       else {
-        const u = ae(e, r);
-        if (u === null) {
+        const d = ae(e, r);
+        if (d === null) {
           e.err(`${r}: No such file or directory`);
           continue;
         }
-        if (u.kind === "dir") {
+        if (d.kind === "dir") {
           e.err(`${r}: Is a directory`);
           continue;
         }
-        a = X(r, u.content);
+        a = X(r, d.content);
       }
       e.out(s.has("-b") ? a : `${r}: ${a}`);
     }
@@ -846,7 +846,7 @@ const ve = {
       e.out(y("basename"));
       return;
     }
-    const a = s.has("-a") || t.has("-s") ? r : r.slice(0, 1), u = t.get("-s") ?? (s.has("-a") ? void 0 : r[1]);
+    const a = s.has("-a") || t.has("-s") ? r : r.slice(0, 1), d = t.get("-s") ?? (s.has("-a") ? void 0 : r[1]);
     if (a.length === 0) {
       e.err("basename: missing operand"), k(e, "basename"), e.exit(1);
       return;
@@ -859,7 +859,7 @@ const ve = {
       let m = h.replace(/\/+$/, "");
       m === "" && (m = "/");
       const c = m.lastIndexOf("/");
-      m = c === -1 ? m : m.slice(c + 1), m === "" && (m = "/"), u !== void 0 && u !== "" && m !== u && m.endsWith(u) && (m = m.slice(0, -u.length)), e.out(m);
+      m = c === -1 ? m : m.slice(c + 1), m === "" && (m = "/"), d !== void 0 && d !== "" && m !== d && m.endsWith(d) && (m = m.slice(0, -d.length)), e.out(m);
     }
   }
 }, Me = {
@@ -904,7 +904,7 @@ const ve = {
       return;
     }
     let a = r[0] ?? "tmp.XXXXXXXXXX";
-    const u = [...a.matchAll(/X{6,}/g)], h = u[u.length - 1];
+    const d = [...a.matchAll(/X{6,}/g)], h = d[d.length - 1];
     if (h === void 0) {
       e.err(`mktemp: too few X's in template '${a}'`), e.exit(1);
       return;
@@ -954,8 +954,8 @@ const ve = {
     }
     let t = !1;
     for (const r of s) {
-      const a = e.state.aliases[r], u = e.commands.get(r);
-      a !== void 0 && e.out(`${r} is aliased to \`${a}\``), u !== void 0 && e.out(`${r} is a shell command (${u.usage})`), a === void 0 && u === void 0 && (e.err(`type: ${r}: not found`), t = !0);
+      const a = e.state.aliases[r], d = e.commands.get(r);
+      a !== void 0 && e.out(`${r} is aliased to \`${a}\``), d !== void 0 && e.out(`${r} is a shell command (${d.usage})`), a === void 0 && d === void 0 && (e.err(`type: ${r}: not found`), t = !0);
     }
     t && e.exit(1);
   }
@@ -973,7 +973,7 @@ const ve = {
   "November",
   "December"
 ];
-function Z(e, n) {
+function x(e, n) {
   const s = n ? [e.getUTCFullYear(), e.getUTCMonth(), e.getUTCDate(), e.getUTCHours(), e.getUTCMinutes(), e.getUTCSeconds(), e.getUTCDay()] : [e.getFullYear(), e.getMonth(), e.getDate(), e.getHours(), e.getMinutes(), e.getSeconds(), e.getDay()];
   return { y: s[0], m: s[1], d: s[2], h: s[3], min: s[4], s: s[5], w: s[6] };
 }
@@ -987,7 +987,7 @@ function _(e) {
   }
 }
 function $e(e, n, s) {
-  const t = Z(e, n), r = n ? Date.UTC(t.y, 0, 1) : new Date(t.y, 0, 1).getTime(), a = Math.floor((e.getTime() - r) / 864e5) + 1, u = n ? 0 : -e.getTimezoneOffset(), h = u < 0 ? "-" : "+", m = Math.abs(u), c = t.h % 12 === 0 ? 12 : t.h % 12, i = {
+  const t = x(e, n), r = n ? Date.UTC(t.y, 0, 1) : new Date(t.y, 0, 1).getTime(), a = Math.floor((e.getTime() - r) / 864e5) + 1, d = n ? 0 : -e.getTimezoneOffset(), h = d < 0 ? "-" : "+", m = Math.abs(d), c = t.h % 12 === 0 ? 12 : t.h % 12, i = {
     Y: String(t.y),
     C: S(Math.floor(t.y / 100)),
     y: S(t.y % 100),
@@ -1029,12 +1029,12 @@ function $e(e, n, s) {
       l += s[o];
       continue;
     }
-    const d = s[o + 1];
-    if (d === void 0) {
+    const u = s[o + 1];
+    if (u === void 0) {
       l += "%";
       break;
     }
-    l += i[d] ?? `%${d}`, o++;
+    l += i[u] ?? `%${u}`, o++;
   }
   return l;
 }
@@ -1044,10 +1044,10 @@ function Oe(e, n) {
   if (s !== null) return new Date(Number(s[1]) * 1e3);
   const t = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?Z?$/.exec(e);
   if (t !== null) {
-    const a = Number(t[1]), u = Number(t[2]) - 1, h = Number(t[3]);
-    if (t[4] === void 0) return new Date(Date.UTC(a, u, h));
+    const a = Number(t[1]), d = Number(t[2]) - 1, h = Number(t[3]);
+    if (t[4] === void 0) return new Date(Date.UTC(a, d, h));
     const m = Number(t[4]), c = Number(t[5]), i = Number(t[6] ?? 0);
-    return n ? new Date(Date.UTC(a, u, h, m, c, i)) : new Date(a, u, h, m, c, i);
+    return n ? new Date(Date.UTC(a, d, h, m, c, i)) : new Date(a, d, h, m, c, i);
   }
   const r = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(e);
   return r !== null ? new Date(Date.UTC(Number(r[1]), Number(r[2]) - 1, Number(r[3]))) : null;
@@ -1065,30 +1065,30 @@ const Pe = {
       return;
     }
     const a = s.has("-u");
-    let u = /* @__PURE__ */ new Date();
+    let d = /* @__PURE__ */ new Date();
     if (t.has("-d")) {
       const c = t.get("-d"), i = Oe(c, a);
       if (i === null || Number.isNaN(i.getTime())) {
         e.err(`date: invalid date '${c}'`), e.exit(1);
         return;
       }
-      u = i;
+      d = i;
     }
     const h = r.find((c) => c.startsWith("+"));
     if (h !== void 0) {
-      e.out($e(u, a, h.slice(1)));
+      e.out($e(d, a, h.slice(1)));
       return;
     }
-    const m = Z(u, a);
+    const m = x(d, a);
     e.out(`${C[m.w]} ${P[m.m]} ${S(m.d)} ${S(m.h)}:${S(m.min)}:${S(m.s)} ${_(a)} ${m.y}`);
   }
 };
 function R(e, n) {
   const s = `${U[n]} ${e}`, t = [" ".repeat(Math.max(0, Math.floor((20 - s.length) / 2))) + s, "Su Mo Tu We Th Fr Sa"], r = new Date(e, n, 1).getDay(), a = new Date(e, n + 1, 0).getDate();
-  let u = "   ".repeat(r);
+  let d = "   ".repeat(r);
   for (let h = 1; h <= a; h++)
-    u += String(h).padStart(2, " ") + (h === a || (r + h) % 7 === 0 ? "" : " "), (r + h) % 7 === 0 && h !== a && (t.push(u.replace(/\s+$/, "")), u = "");
-  return u !== "" && t.push(u.replace(/\s+$/, "")), t;
+    d += String(h).padStart(2, " ") + (h === a || (r + h) % 7 === 0 ? "" : " "), (r + h) % 7 === 0 && h !== a && (t.push(d.replace(/\s+$/, "")), d = "");
+  return d !== "" && t.push(d.replace(/\s+$/, "")), t;
 }
 function Re(e) {
   const n = [String(e).padStart(31)];
@@ -1096,7 +1096,7 @@ function Re(e) {
     const t = [0, 1, 2].map((a) => R(e, s * 3 + a)), r = Math.max(...t.map((a) => a.length));
     n.push(t.map((a) => (a[0] ?? "").padEnd(20)).join("  ").replace(/\s+$/, "")), n.push(t.map((a) => (a[1] ?? "").padEnd(20)).join("  ").replace(/\s+$/, ""));
     for (let a = 2; a < r; a++)
-      n.push(t.map((u) => (u[a] ?? "").padEnd(20)).join("  ").replace(/\s+$/, ""));
+      n.push(t.map((d) => (d[a] ?? "").padEnd(20)).join("  ").replace(/\s+$/, ""));
   }
   return n;
 }
@@ -1133,12 +1133,12 @@ const De = {
         for (const h of Re(Number(a))) e.out(h);
         return;
       }
-      const u = W(a);
-      if (u === null) {
+      const d = W(a);
+      if (d === null) {
         e.err(`cal: invalid month: '${a}'`), e.exit(1);
         return;
       }
-      for (const h of R(s.getFullYear(), u)) e.out(h);
+      for (const h of R(s.getFullYear(), d)) e.out(h);
       return;
     }
     const t = W(n[0]);
@@ -1185,8 +1185,8 @@ function D(e) {
 function z(e, n) {
   const s = /^%[+-]?(?:(\d+)(?:\.(\d+))?)?[gfe]$/.exec(e);
   if (s === null) return null;
-  const t = Number(s[1] ?? 0), r = Number(s[2] ?? 6), a = e.charAt(e.length - 1), u = a === "f" ? n.toFixed(r) : a === "e" ? n.toExponential(r) : D(n);
-  return t > u.length ? u.padStart(t, " ") : u;
+  const t = Number(s[1] ?? 0), r = Number(s[2] ?? 6), a = e.charAt(e.length - 1), d = a === "f" ? n.toFixed(r) : a === "e" ? n.toExponential(r) : D(n);
+  return t > d.length ? d.padStart(t, " ") : d;
 }
 const Ce = {
   name: "seq",
@@ -1209,17 +1209,17 @@ const Ce = {
       return E === "" || Number.isNaN(T) ? (e.err(`seq: invalid floating point argument '${E}'`), e.exit(1), null) : T;
     });
     if (a.some((E) => E === null)) return;
-    const [u, h, m] = a.length === 1 ? [1, 1, a[0]] : a.length === 2 ? [a[0], 1, a[1]] : [a[0], a[1], a[2]];
+    const [d, h, m] = a.length === 1 ? [1, 1, a[0]] : a.length === 2 ? [a[0], 1, a[1]] : [a[0], a[1], a[2]];
     if (h === 0) {
       e.err("seq: invalid Zero increment value: '0'"), e.exit(1);
       return;
     }
     const c = t.get("-f");
-    if (c !== void 0 && z(c, u) === null) {
+    if (c !== void 0 && z(c, d) === null) {
       e.err(`seq: invalid format '${c}'`), e.exit(1);
       return;
     }
-    const i = Math.max(D(u).length, D(m).length), l = (E) => {
+    const i = Math.max(D(d).length, D(m).length), l = (E) => {
       if (c !== void 0) return z(c, E);
       const T = D(E), [v, b] = T.split("."), $ = v.startsWith("-"), Q = $ ? v.slice(1) : v, ee = Math.max(
         1,
@@ -1227,25 +1227,25 @@ const Ce = {
       );
       return ($ ? "-" : "") + Q.padStart(ee, "0") + (b !== void 0 ? "." + b : "");
     }, o = t.get("-s") ?? `
-`, d = o === `
+`, u = o === `
 `;
     let f = "";
     const p = (E) => {
-      d ? e.out(l(E)) : f = f === "" ? l(E) : f + o + l(E);
+      u ? e.out(l(E)) : f = f === "" ? l(E) : f + o + l(E);
     };
     let g = 0;
     const N = m + Number.EPSILON * Math.abs(m), M = m - Number.EPSILON * Math.abs(m);
     if (h > 0)
-      for (let E = u; E <= N; E += h) {
+      for (let E = d; E <= N; E += h) {
         if (++g > F) return G(e);
         p(E);
       }
     else
-      for (let E = u; E >= M; E += h) {
+      for (let E = d; E >= M; E += h) {
         if (++g > F) return G(e);
         p(E);
       }
-    !d && f !== "" && e.out(f);
+    !u && f !== "" && e.out(f);
   }
 };
 function G(e) {
@@ -1276,8 +1276,8 @@ function Ue(e) {
   for (let r = 0; r < s.length; r++) {
     const a = s[r];
     if (a === "\\" && r + 1 < s.length) {
-      const u = s[++r];
-      u === "(" ? t += "\0" : u === ")" ? t += "" : u === "\\" ? t += "\\\\" : t += n.test(u) ? "\\" + u : u;
+      const d = s[++r];
+      d === "(" ? t += "\0" : d === ")" ? t += "" : d === "\\" ? t += "\\\\" : t += n.test(d) ? "\\" + d : d;
     } else a === "(" ? t += "\\(" : a === ")" ? t += "\\)" : t += a;
   }
   try {
@@ -1298,73 +1298,73 @@ function Xe(e) {
     let o = a();
     for (; s() === "|"; ) {
       t();
-      const d = a();
-      o = o !== "" && o !== "0" ? o : d;
+      const u = a();
+      o = o !== "" && o !== "0" ? o : u;
     }
     return o;
   }, a = () => {
-    let o = u();
+    let o = d();
     for (; s() === "&"; ) {
       t();
-      const d = u();
-      o = o !== "" && o !== "0" && d !== "" && d !== "0" ? o : "0";
+      const u = d();
+      o = o !== "" && o !== "0" && u !== "" && u !== "0" ? o : "0";
     }
     return o;
-  }, u = () => {
+  }, d = () => {
     let o = h();
     for (; ["=", "==", "!=", "<", "<=", ">", ">="].includes(s() ?? ""); ) {
-      const d = t(), f = h(), p = I(o) && I(f), g = p ? Number(o.trim()) : o, N = p ? Number(f.trim()) : f;
-      o = (d === "=" || d === "==" ? g === N : d === "!=" ? g !== N : d === "<" ? g < N : d === "<=" ? g <= N : d === ">" ? g > N : g >= N) ? "1" : "0";
+      const u = t(), f = h(), p = I(o) && I(f), g = p ? Number(o.trim()) : o, N = p ? Number(f.trim()) : f;
+      o = (u === "=" || u === "==" ? g === N : u === "!=" ? g !== N : u === "<" ? g < N : u === "<=" ? g <= N : u === ">" ? g > N : g >= N) ? "1" : "0";
     }
     return o;
   }, h = () => {
     let o = m();
     for (; s() === "+" || s() === "-"; ) {
-      const d = t(), f = m();
+      const u = t(), f = m();
       if (!I(o) || !I(f)) throw new Error("non-integer argument");
       const p = Number(o.trim()), g = Number(f.trim());
-      o = String(d === "+" ? p + g : p - g);
+      o = String(u === "+" ? p + g : p - g);
     }
     return o;
   }, m = () => {
     let o = c();
     for (; s() === "*" || s() === "/" || s() === "%"; ) {
-      const d = t(), f = c();
+      const u = t(), f = c();
       if (!I(o) || !I(f)) throw new Error("non-integer argument");
       const p = Number(o.trim()), g = Number(f.trim());
-      if ((d === "/" || d === "%") && g === 0) throw new Error("division by zero");
-      o = String(d === "*" ? p * g : d === "/" ? Math.trunc(p / g) : p - Math.trunc(p / g) * g);
+      if ((u === "/" || u === "%") && g === 0) throw new Error("division by zero");
+      o = String(u === "*" ? p * g : u === "/" ? Math.trunc(p / g) : p - Math.trunc(p / g) * g);
     }
     return o;
   }, c = () => {
     let o = i();
     for (; s() === ":" || s() === "match"; ) {
       t();
-      const d = i();
-      o = V(o, d);
+      const u = i();
+      o = V(o, u);
     }
     return o;
   }, i = () => {
     const o = t();
     if (o === "") throw new Error("syntax error");
     if (o === "(") {
-      const d = r();
+      const u = r();
       if (t() !== ")") throw new Error("syntax error");
-      return d;
+      return u;
     }
     if (o === "length") return String([...i()].length);
     if (o === "match") {
-      const d = i(), f = i();
-      return V(d, f);
+      const u = i(), f = i();
+      return V(u, f);
     }
     if (o === "substr") {
-      const d = i(), f = i(), p = i();
+      const u = i(), f = i(), p = i();
       if (!I(f) || !I(p)) throw new Error("non-integer argument");
-      const g = [...d], N = Number(f.trim()), M = Number(p.trim()), E = Math.max(0, N - 1);
+      const g = [...u], N = Number(f.trim()), M = Number(p.trim()), E = Math.max(0, N - 1);
       return g.slice(E, E + Math.max(0, M)).join("");
     }
     if (o === "index") {
-      const d = i(), f = i(), p = [...d].findIndex((g) => [...f].includes(g));
+      const u = i(), f = i(), p = [...u].findIndex((g) => [...f].includes(g));
       return String(p + 1);
     }
     if (["|", "&", ")", ":"].includes(o)) throw new Error("syntax error");
@@ -1435,11 +1435,11 @@ function ze(e, n) {
     if (s >= n.length) throw new Error("argument expected");
     return n[s++];
   }, a = () => {
-    let l = u();
+    let l = d();
     for (; t() === "-o"; )
-      c(), l = u() || l;
+      c(), l = d() || l;
     return l;
-  }, u = () => {
+  }, d = () => {
     let l = h();
     for (; t() === "-a"; )
       c(), l = h() && l;
@@ -1447,28 +1447,28 @@ function ze(e, n) {
   }, h = () => t() === "!" ? (c(), !h()) : m(), m = () => {
     const l = r();
     if (l === "(") {
-      const d = a();
+      const u = a();
       if (s >= n.length || n[s++] !== ")") throw new Error("')' expected");
-      return d;
+      return u;
     }
     const o = t();
     if (o !== void 0 && ["=", "!="].includes(o)) {
       c();
-      const d = r();
-      return o === "=" ? l === d : l !== d;
+      const u = r();
+      return o === "=" ? l === u : l !== u;
     }
     if (o !== void 0 && ["-eq", "-ne", "-lt", "-le", "-gt", "-ge"].includes(o)) {
       c();
-      const d = r();
-      if (!/^[+-]?\d+$/.test(l) || !/^[+-]?\d+$/.test(d)) throw new Error("integer expression expected");
-      const f = Number(l), p = Number(d);
+      const u = r();
+      if (!/^[+-]?\d+$/.test(l) || !/^[+-]?\d+$/.test(u)) throw new Error("integer expression expected");
+      const f = Number(l), p = Number(u);
       return o === "-eq" ? f === p : o === "-ne" ? f !== p : o === "-lt" ? f < p : o === "-le" ? f <= p : o === "-gt" ? f > p : f >= p;
     }
     if (["-e", "-f", "-d", "-s", "-r", "-w", "-x"].includes(l))
       return We(e, l, r());
     if (["-z", "-n"].includes(l)) {
-      const d = r();
-      return l === "-z" ? d === "" : d !== "";
+      const u = r();
+      return l === "-z" ? u === "" : u !== "";
     }
     if (o !== void 0 && o.startsWith("-"))
       throw new Error(`${o}: unary operator expected`);

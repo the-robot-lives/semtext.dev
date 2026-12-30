@@ -22,12 +22,16 @@ defmodule SemtextWeb.Hologram.Pages.ThemesShowcasePage do
   alias SemtextWeb.Hologram.Layouts.SiteLayout
 
   route "/themes/showcase"
+
   layout SiteLayout,
     page_title: "Theme showcase — SemText",
     description:
       "All five shipped SemText themes rendering the same sample document side by side, with a one-attribute switcher: minimal-tech-light (default), nocturne-console, organic-warm, editorial-settings and newsprint.",
     canonical: "https://semtext.dev/themes/showcase/",
     latest_assets: true
+
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :themes, :any
 
   # Verbatim from THEMES in the Next showcase-client.tsx.
   @themes [

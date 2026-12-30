@@ -6,6 +6,22 @@ defmodule SemtextWeb.Hologram.Sections.HuiShowcase do
   `data-checked` / `data-selected` / `data-open` attributes expected by theme CSS.
   """
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :checks, :any
+  state :combo_open, :any
+  state :combo_query, :any
+  state :combo_value, :any
+  state :dialog_open, :any
+  state :disc_open, :any
+  state :listbox_open, :any
+  state :listbox_value, :any
+  state :menu_open, :any
+  state :panel, :any
+  state :popover_open, :any
+  state :radio, :any
+  state :submenu, :any
+  state :switches, :any
+  state :tab, :any
 
   @submenu [
     %{id: "checkbox", label: "Checkbox"},

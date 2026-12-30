@@ -25,7 +25,14 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.DetailPage do
 
   alias Semtext.Proposals
   alias Semtext.Hologram.Auth
-  alias SemtextWeb.Hologram.Components.Proposals.{ProblemNotice, ReportForm, StatusBadge, SyncChip}
+
+  alias SemtextWeb.Hologram.Components.Proposals.{
+    ProblemNotice,
+    ReportForm,
+    StatusBadge,
+    SyncChip
+  }
+
   alias SemtextWeb.Hologram.Layouts.ProposalsLayout
   alias SemtextWeb.Hologram.Pages.Proposals.{Fields, HostGuard, Moderators, Problems}
 
@@ -39,6 +46,28 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.DetailPage do
     load_turnstile: true
 
   middleware HostGuard
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :can_withdraw, :any
+  state :comment_count, :any
+  state :discussion_url, :any
+  state :element_tag, :any
+  state :example, :any
+  state :found, :any
+  state :hidden, :any
+  state :is_moderator, :any
+  state :is_owner, :any
+  state :motivation, :any
+  state :next_statuses, :any
+  state :options, :any
+  state :page_title, :any
+  state :problem, :any
+  state :status, :any
+  state :summary, :any
+  state :sync_state, :any
+  state :tab, :any
+  state :title, :any
+  state :turnstile_site_key, :any
+  state :current_slug, :any
   middleware :load_proposal
 
   # ── middleware ───────────────────────────────────────────────
@@ -72,7 +101,7 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.DetailPage do
 
     put_state(component,
       found: true,
-      slug: proposal.slug,
+      current_slug: proposal.slug,
       element_tag: Fields.hydrate_safe(proposal.element_tag),
       title: Fields.hydrate_safe(proposal.title),
       summary: Fields.hydrate_safe(proposal.summary || ""),
@@ -107,27 +136,27 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.DetailPage do
   def action(:show_discussion, _params, component), do: put_state(component, tab: "discussion")
 
   def action(:request_withdraw, _params, component) do
-    put_command(component, :withdraw, slug: component.state.slug)
+    put_command(component, :withdraw, slug: component.state.current_slug)
   end
 
   def action(:request_transition, params, component) do
-    put_command(component, :mod_transition, slug: component.state.slug, to: params.to)
+    put_command(component, :mod_transition, slug: component.state.current_slug, to: params.to)
   end
 
   def action(:request_hide, _params, component) do
-    put_command(component, :mod_hide, slug: component.state.slug)
+    put_command(component, :mod_hide, slug: component.state.current_slug)
   end
 
   def action(:request_unhide, _params, component) do
-    put_command(component, :mod_unhide, slug: component.state.slug)
+    put_command(component, :mod_unhide, slug: component.state.current_slug)
   end
 
   def action(:request_retry_sync, _params, component) do
-    put_command(component, :mod_retry_sync, slug: component.state.slug)
+    put_command(component, :mod_retry_sync, slug: component.state.current_slug)
   end
 
   def action(:request_recreate_discussion, _params, component) do
-    put_command(component, :mod_recreate_discussion, slug: component.state.slug)
+    put_command(component, :mod_recreate_discussion, slug: component.state.current_slug)
   end
 
   # Commands cannot 302 (the client runtime has no redirect handling for
@@ -155,8 +184,11 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.DetailPage do
   def command(:mod_transition, params, server) do
     guard_mod_command(server, params, fn _user, slug ->
       case status_atom(param_str(params, :to)) do
-        {:ok, to} -> Problems.from_result(Proposals.change_status(%{system: :moderator_panel}, slug, to))
-        :error -> {:error, Problems.problem("validation-failed", "Unknown status.")}
+        {:ok, to} ->
+          Problems.from_result(Proposals.change_status(%{system: :moderator_panel}, slug, to))
+
+        :error ->
+          {:error, Problems.problem("validation-failed", "Unknown status.")}
       end
     end)
   end

@@ -1,1 +1,1 @@
-import{S as e}from"./base-BKd1N4qP.js";import{S as r}from"./callout-l3Mx3GiU.js";import"./lit-element-DWovE5T-.js";class m extends r{calloutLabel(){return"TL;DR"}}e.register("sem-tldr",m);
+import{S as e}from"./base-Ca11Bg0e.js";import{S as r}from"./callout-Dt5UkJv2.js";import"./lit-element-DWovE5T-.js";import"./mkelem-CrhaVLwT.js";class m extends r{calloutLabel(){return"TL;DR"}}e.register("sem-tldr",m);

@@ -1,0 +1,1 @@
+import{A as i}from"./ticket-shared-_i7K5aVX.js";import{d as t}from"./shared-BLzcw_xn.js";import"./chrome-CV8GebMs.js";import"./mkelem-kdUt7lrg.js";class e extends i{static{this.ticketType="epic"}}t("agent-kit-epic",e);
