@@ -34,6 +34,16 @@ defmodule SemtextWeb.Hologram.Pages.HomePage do
 
   route "/"
   layout LandingLayout
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :artifacts, :any
+  state :chronology, :any
+  state :g_head, :any
+  state :g_mark, :any
+  state :g_tail, :any
+  state :glossary, :any
+  state :integrations, :any
+  state :references, :any
+  state :showcase_items, :any
 
   # -- data (verbatim from page.tsx / docs-shell.tsx) ---------------------
 
@@ -180,8 +190,7 @@ defmodule SemtextWeb.Hologram.Pages.HomePage do
     %{
       label: "Draftamo",
       href: "https://draftamo.com",
-      note:
-        "live app; diagrams embed inline through the semext-draftamo-diagram element",
+      note: "live app; diagrams embed inline through the semext-draftamo-diagram element",
       planned: false
     }
   ]

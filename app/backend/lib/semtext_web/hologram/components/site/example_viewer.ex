@@ -42,6 +42,8 @@ defmodule SemtextWeb.Hologram.Components.Site.ExampleViewer do
   # digit soup in attribute position ("Auth" -> "65117116104"; probe-
   # verified in live SSR). Literal props like label/filename render true.
   prop :raw, :string, default: ""
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :view, :any
 
   def init(_props, component, _server) do
     put_state(component, :view, "split")

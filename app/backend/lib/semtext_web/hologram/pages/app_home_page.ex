@@ -19,6 +19,17 @@ defmodule SemtextWeb.Hologram.Pages.AppHomePage do
   route "/app"
   layout MainLayout, page_title: "Dashboard"
   middleware RequireAuth
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :creating, :any
+  state :display_name, :any
+  state :error, :any
+  state :flash, :any
+  state :greeting, :any
+  state :new_org_name, :any
+  state :org_count, :any
+  state :organizations, :any
+  state :show_create, :any
+  state :user, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_params, component, server) do

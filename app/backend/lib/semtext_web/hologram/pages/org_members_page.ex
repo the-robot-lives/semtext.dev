@@ -23,6 +23,19 @@ defmodule SemtextWeb.Hologram.Pages.OrgMembersPage do
   param :org_id, :string
   layout MainLayout, page_title: "Members"
   middleware RequireAuth
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :can_manage, :any
+  state :current_user_id, :any
+  state :error, :any
+  state :flash, :any
+  state :invite_email, :any
+  state :invite_role, :any
+  state :loading, :any
+  state :members, :any
+  state :org, :any
+  state :organizations, :any
+  state :user, :any
+  state :current_org_id, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(params, component, server) do
@@ -35,7 +48,7 @@ defmodule SemtextWeb.Hologram.Pages.OrgMembersPage do
     put_state(component,
       user: user,
       org: org,
-      org_id: params.org_id,
+      current_org_id: params.org_id,
       members: members,
       organizations: orgs,
       invite_email: "",
@@ -174,7 +187,7 @@ defmodule SemtextWeb.Hologram.Pages.OrgMembersPage do
     component
     |> put_state(loading: true, error: nil, flash: nil)
     |> put_command(:invite_member,
-      org_id: component.state.org_id,
+      org_id: component.state.current_org_id,
       email: component.state.invite_email,
       role: component.state.invite_role,
       inviter_id: component.state.user.id
@@ -185,7 +198,7 @@ defmodule SemtextWeb.Hologram.Pages.OrgMembersPage do
     component
     |> put_state(error: nil, flash: nil)
     |> put_command(:update_role,
-      org_id: component.state.org_id,
+      org_id: component.state.current_org_id,
       user_id: params.user_id,
       role: params.event.value
     )
@@ -194,7 +207,10 @@ defmodule SemtextWeb.Hologram.Pages.OrgMembersPage do
   def action(:remove, params, component) do
     component
     |> put_state(error: nil, flash: nil)
-    |> put_command(:remove_member, org_id: component.state.org_id, user_id: params.user_id)
+    |> put_command(:remove_member,
+      org_id: component.state.current_org_id,
+      user_id: params.user_id
+    )
   end
 
   def action(:members_updated, params, component) do
@@ -299,7 +315,10 @@ defmodule SemtextWeb.Hologram.Pages.OrgMembersPage do
         user_id: to_string(Map.get(m, :user_id) || Map.get(m, "user_id") || ""),
         email: Map.get(m, :email) || Map.get(m, "email") || "member",
         user_name: Map.get(m, :user_name) || Map.get(m, "user_name") || "",
-        role: to_string(Map.get(m, :role) || Map.get(m, "role") || Map.get(m, :group_name) || "viewer")
+        role:
+          to_string(
+            Map.get(m, :role) || Map.get(m, "role") || Map.get(m, :group_name) || "viewer"
+          )
       }
     end)
   rescue

@@ -26,6 +26,11 @@ defmodule SemtextWeb.Hologram.Pages.ReferenceAllTagsPage do
     canonical: "https://semtext.dev/reference/all/",
     reference_assets: true
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :groups, :any
+  state :rows, :any
+  state :total, :any
+
   def init(_params, component, _server) do
     rows =
       for t <- Tags.all_tags() do

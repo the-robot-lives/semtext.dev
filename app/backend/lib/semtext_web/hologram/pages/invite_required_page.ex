@@ -20,6 +20,12 @@ defmodule SemtextWeb.Hologram.Pages.InviteRequiredPage do
   route "/auth/invite-required"
   layout MainLayout, page_title: "Invite required"
   middleware RequireAuth, invite: :exempt
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :email, :any
+  state :error, :any
+  state :loading, :any
+  state :notice, :any
+  state :token, :any
 
   def init(_params, component, server) do
     user = Auth.current_user(server)

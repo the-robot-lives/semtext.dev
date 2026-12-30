@@ -28,6 +28,11 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.ModerationPage do
 
   middleware HostGuard
   middleware ModeratorGate
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :hidden_rows, :any
+  state :problem, :any
+  state :report_rows, :any
+  state :sync_rows, :any
 
   def init(_params, component, _server) do
     {:ok, %{hidden: hidden, reported: reported, sync_failed: sync_failed}} =

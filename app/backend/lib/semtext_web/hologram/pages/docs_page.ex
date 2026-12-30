@@ -23,11 +23,18 @@ defmodule SemtextWeb.Hologram.Pages.DocsPage do
   alias SemtextWeb.Hologram.Layouts.SiteLayout
 
   route "/docs"
+
   layout SiteLayout,
     page_title: "Docs — SemText",
-    description: "SemText CLI and documentation: getting started, writing guides, and sample pages.",
+    description:
+      "SemText CLI and documentation: getting started, writing guides, and sample pages.",
     canonical: "https://semtext.dev/docs/",
     load_semtext_bundle: true
+
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :groups, :any
+  state :sections, :any
+  state :showcase_html, :any
 
   # Verbatim from the Next page's STUB constant (attribute-for-attribute).
   @stub """
@@ -127,7 +134,8 @@ defmodule SemtextWeb.Hologram.Pages.DocsPage do
       end
 
     showcase_html =
-      "<sem-properties kind=\"showcase\">\n" <> Enum.join(showcase_rows, "\n") <> "\n</sem-properties>"
+      "<sem-properties kind=\"showcase\">\n" <>
+        Enum.join(showcase_rows, "\n") <> "\n</sem-properties>"
 
     put_state(component,
       groups: NavGroups.groups(),

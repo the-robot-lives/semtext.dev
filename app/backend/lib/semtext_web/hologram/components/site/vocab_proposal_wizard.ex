@@ -21,6 +21,19 @@ defmodule SemtextWeb.Hologram.Components.Site.VocabProposalWizard do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :attrs, :any
+  state :example, :any
+  state :github_enabled, :any
+  state :idempotency_key, :any
+  state :motivation, :any
+  state :name, :any
+  state :problem, :any
+  state :ready, :any
+  state :signed_in, :any
+  state :submitting, :any
+  state :summary, :any
+  state :tag, :any
 
   alias Semtext.Hologram.Auth
   alias SemtextWeb.Hologram.Pages.Proposals.{Fields, Problems}
@@ -106,9 +119,7 @@ defmodule SemtextWeb.Hologram.Components.Site.VocabProposalWizard do
   def command(:submit_proposal, params, server) do
     case Auth.current_user(server) do
       nil ->
-        put_action(server, :submit_failed,
-          problem: Problems.problem("unauthenticated")
-        )
+        put_action(server, :submit_failed, problem: Problems.problem("unauthenticated"))
 
       user ->
         case Proposals.consume_rate_limit(:submit, user.id) do
@@ -130,9 +141,7 @@ defmodule SemtextWeb.Hologram.Components.Site.VocabProposalWizard do
             )
 
           _ ->
-            put_action(server, :submit_failed,
-              problem: Problems.problem("internal-error")
-            )
+            put_action(server, :submit_failed, problem: Problems.problem("internal-error"))
         end
     end
   end
@@ -250,8 +259,6 @@ defmodule SemtextWeb.Hologram.Components.Site.VocabProposalWizard do
       trimmed
     end
   end
-
-
 
   # -- template ------------------------------------------------------------------
 

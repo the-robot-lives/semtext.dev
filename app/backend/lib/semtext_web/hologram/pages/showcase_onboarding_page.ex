@@ -28,6 +28,14 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseOnboardingPage do
     # never upgrade — the exact break this ticket reports.
     reference_assets: true
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :copy_js, :any
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+  state :save_js, :any
+  state :spec_json, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <h1 data-kind="title">First week</h1>

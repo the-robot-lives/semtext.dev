@@ -17,11 +17,16 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseSemShellPage do
   alias SemtextWeb.Hologram.Layouts.SiteLayout
 
   route "/showcase/sem-shell"
+
   layout SiteLayout,
     page_title: "sem-shell — SemText showcase",
     description:
       "The interactive terminal element: a POSIX-style shell over a virtual file system, the demo commands, and the integrity rule for remote plugins.",
     canonical: "https://semtext.dev/showcase/sem-shell/"
+
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :groups, :any
+  state :lines, :any
 
   @example ~S"""
   <sem-shell></sem-shell>

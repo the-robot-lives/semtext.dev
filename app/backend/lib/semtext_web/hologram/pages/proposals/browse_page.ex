@@ -33,6 +33,12 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.BrowsePage do
     canonical: "https://proposals.semtext.dev/"
 
   middleware HostGuard
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :cards, :any
+  state :next_cursor, :any
+  state :q, :any
+  state :sort, :any
+  state :tag, :any
 
   def init(_params, component, server) do
     q = query_param(server, "q")
@@ -203,7 +209,7 @@ defmodule SemtextWeb.Hologram.Pages.Proposals.BrowsePage do
     counts =
       case p.discussion_link do
         %{comment_count: n} when is_integer(n) and n > 0 ->
-          Integer.to_string(n) <> " comment" <> (if n == 1, do: "", else: "s")
+          Integer.to_string(n) <> " comment" <> if n == 1, do: "", else: "s"
 
         _ ->
           "no comments yet"

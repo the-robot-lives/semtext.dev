@@ -13,6 +13,16 @@ defmodule SemtextWeb.Hologram.Pages.AdminUsersPage do
   route "/app/admin/users"
   layout MainLayout, page_title: "Admin · Users"
   middleware RequireAdmin
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :can_next, :any
+  state :can_prev, :any
+  state :error, :any
+  state :flash, :any
+  state :organizations, :any
+  state :page, :any
+  state :total, :any
+  state :user, :any
+  state :users, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_params, component, server) do
