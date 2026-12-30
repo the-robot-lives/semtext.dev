@@ -4363,6 +4363,149 @@ sem-badge::before, .sem-badge::before { content: "•"; content: "•" / "neutra
 :is(sem-badge, .sem-badge)[variant="info"]::before { content: "ℹ"; content: "ℹ" / "info: "; }
 /* ── end sem-badge ── */
 
+/* ── sem-open-questions — collection + generated answer chrome ── */
+:is(sem-open-questions, .sem-open-questions) {
+  display: block;
+  margin: 0.8rem 0;
+}
+:is(sem-open-question, .sem-open-question) {
+  display: block;
+  margin: 0.6rem 0;
+}
+.sem-open-questions-answer {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 3.5rem;
+  margin: 0.35rem 0 0;
+  font: inherit;
+  color: inherit;
+  background: var(--sem-surface);
+  border: 1px solid var(--sem-border);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+}
+.sem-open-questions-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+.sem-open-questions-copy {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--sem-border);
+  border-radius: 6px;
+  background: var(--sem-surface);
+  color: inherit;
+}
+.sem-open-questions-status {
+  margin: 0;
+  color: var(--sem-muted);
+  min-height: 1.2em;
+}
+/* options chrome (sem-form-upgrade): choice buttons per question */
+.sem-open-questions-options {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0;
+}
+.sem-open-questions-option {
+  font: inherit;
+  text-align: left;
+  border: 1px solid var(--sem-border);
+  background: var(--sem-surface);
+  color: var(--sem-fg);
+  border-radius: 8px;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
+}
+.sem-open-questions-option:hover { border-color: var(--sem-accent);
+  background: color-mix(in srgb, var(--sem-accent) 8%, var(--sem-surface)); }
+.sem-open-questions-option:focus-visible { outline: 2px solid var(--sem-accent); outline-offset: 2px; }
+.sem-open-questions-option[aria-pressed="true"] { border-color: var(--sem-accent);
+  background: color-mix(in srgb, var(--sem-accent) 12%, var(--sem-surface)); font-weight: 600; }
+.sem-open-questions-option-rec::after { content: " ★"; color: var(--sem-accent); font-weight: 700; }
+/* authored options hide once the component drives the entry (D12 gate) —
+   JS-off they read as a plain list inside the question */
+:is(sem-open-question, .sem-open-question) > :is(sem-option, .sem-option) { margin: 0.25rem 0; color: var(--sem-muted); }
+/* JS-off recommended marker: the authored element keeps source order and
+   shows the star; the enhanced tier's chrome buttons carry their own */
+:is(sem-open-question, .sem-open-question) > :is(sem-option, .sem-option):is([recommended], [data-recommended])::after { content: " ★"; color: var(--sem-accent); font-weight: 700; }
+:is(sem-open-questions, .sem-open-questions)[data-sem-upgraded] :is(sem-open-question, .sem-open-question) > :is(sem-option, .sem-option) { display: none; }
+/* ── end sem-open-questions ── */
+
+/* ── sem-view-menu — floating view-options chrome (spec/schema/sem-view-menu.md).
+   The element carries no layout of its own; the theme pins the host at the
+   top of the viewport — clear of the sticky reader bar via the bar's own
+   measured offset (reader.ts writes --sem-reader-offset on the root; 0 when
+   no bar is present) — and drops the panel beneath the trigger. reader.ts
+   also writes --sem-reader-bar-bottom, the live viewport-space bottom edge
+   of the reader bar; sem-view-menu consumes it so the trigger stays clear
+   when the bar is unpinned at page top. The trigger
+   and panel (.sem-view-menu-trigger / .sem-view-menu-panel) are generated
+   into the light DOM by src/lit/sem-view-menu.ts; the closed panel hides
+   through the vocabulary's global [hidden] rule. Every colour comes from
+   the theme tokens, so the chrome stays readable in every theme. */
+:is(sem-view-menu, .sem-view-menu) {
+  position: fixed;
+  top: calc(max(var(--sem-reader-offset, 0px), var(--sem-reader-bar-bottom, 0px)) + 0.5rem);
+  right: 0.5rem;
+  z-index: 45;
+}
+.sem-view-menu-trigger {
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--sem-fg);
+  background: var(--sem-surface);
+  border: 1px solid var(--sem-border);
+  border-radius: 6px;
+  padding: 0.2rem 0.55rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.sem-view-menu-trigger[aria-expanded="true"] {
+  border-color: var(--sem-accent); color: var(--sem-accent);
+}
+.sem-view-menu-trigger:focus-visible,
+.sem-view-menu-item:focus-visible {
+  outline: 2px solid var(--sem-accent); outline-offset: 2px; border-radius: 6px;
+}
+.sem-view-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  right: 0;
+  min-width: 9rem;
+  margin: 0;
+  padding: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  background: var(--sem-surface);
+  border: 1px solid var(--sem-border);
+  border-radius: 8px;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+  z-index: 45;
+}
+.sem-view-menu-item {
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  color: var(--sem-fg);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sem-view-menu-item:hover { background: color-mix(in srgb, var(--sem-accent) 12%, transparent); }
+@media print {
+  :is(sem-view-menu, .sem-view-menu) { display: none; }
+}
+/* ── end sem-view-menu ── */
+
 /* SemText — default theme
    v0.6: when `data-sem-theme` is ABSENT from <html>, these tokens apply —
    the default theme is minimal-tech-light. Identical values to

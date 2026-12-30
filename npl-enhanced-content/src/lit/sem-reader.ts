@@ -1,5 +1,6 @@
 import { SemElement } from './base.js';
 import { enhanceReaderElement, disposeReaderElement } from '../reading/reader.js';
+import { onDomReady, up } from '../shared/mkelem.js';
 
 /**
  * sem-reader — thin Lit wrapper over src/reading/reader.ts.
@@ -19,10 +20,9 @@ export class SemReader extends SemElement {
     this.#wired = true;
     const go = (): void => {
       enhanceReaderElement(this);
-      this.setAttribute('data-sem-upgraded', '');
+      up(this);
     };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go, { once: true });
-    else go();
+    onDomReady(go);
   }
 
   disconnectedCallback(): void {

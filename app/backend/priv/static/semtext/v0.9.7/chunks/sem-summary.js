@@ -1,0 +1,1 @@
+import{S as r}from"./base-Ca11Bg0e.js";import{S as a}from"./callout-Dt5UkJv2.js";import{p as t}from"./attr-BP6prbov.js";import"./lit-element-DWovE5T-.js";import"./mkelem-CrhaVLwT.js";class e extends a{calloutLabel(){const m=t(this,"kind");return m?"Summary · "+m:"Summary"}}r.register("sem-summary",e);

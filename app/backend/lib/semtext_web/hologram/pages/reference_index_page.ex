@@ -35,6 +35,18 @@ defmodule SemtextWeb.Hologram.Pages.ReferenceIndexPage do
     canonical: "https://semtext.dev/reference/",
     reference_assets: true
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :agent_kit_blurb, :any
+  state :agent_kit_tags, :any
+  state :buckets, :any
+  state :groups, :any
+  state :npl_blurb, :any
+  state :npl_tags, :any
+  state :semext_blurb, :any
+  state :semext_tags, :any
+  state :show_renders, :any
+  state :total, :any
+
   @npl_blurb "The npl-* components — display renders of NPL prompt blocks (agent introspection, critique, reasoning)."
   @semext_blurb "The semext-* embeds — service-backed views (SigNoz signals, media prompts, doc pointers, styleguide themes) rendered where a plain tag cannot reach."
   @agent_kit_blurb "The agent-kit-* cards — the work-item vocabulary (tickets, epics, personas, test cases) rendered from Agent Kit records."

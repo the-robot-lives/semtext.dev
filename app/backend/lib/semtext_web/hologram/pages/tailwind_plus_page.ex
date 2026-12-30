@@ -21,6 +21,19 @@ defmodule SemtextWeb.Hologram.Pages.TailwindPlusPage do
 
   route "/styleguide/tailwind-plus"
   layout MainLayout, page_title: "Tailwind Plus"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :color_mode, :any
+  state :entries, :any
+  state :entry, :any
+  state :export_name, :any
+  state :group_label, :any
+  state :groups, :any
+  state :iframe_src, :any
+  state :search, :any
+  state :section_id, :any
+  state :sections, :any
+  state :stats, :any
+  state :theme_slug, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_params, component, server) do
@@ -268,7 +281,8 @@ defmodule SemtextWeb.Hologram.Pages.TailwindPlusPage do
 
   defp entries_for_group(_, _), do: []
 
-  defp find_entry_in_list(entries, export_name) when is_list(entries) and is_binary(export_name) do
+  defp find_entry_in_list(entries, export_name)
+       when is_list(entries) and is_binary(export_name) do
     Enum.find(entries, &(Map.get(&1, "exportName") == export_name))
   end
 

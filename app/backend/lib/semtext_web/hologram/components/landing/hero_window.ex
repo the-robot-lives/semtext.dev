@@ -16,6 +16,10 @@ defmodule SemtextWeb.Hologram.Components.Landing.HeroWindow do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :hydrated, :any
+  state :source, :any
+  state :view, :any
 
   @source """
   <sem-note variant="warning">

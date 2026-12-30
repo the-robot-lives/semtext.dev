@@ -314,9 +314,11 @@ defmodule SemtextWeb.ProposalsPagesTest do
     # The submit button is readiness-gated (fields fill client-side), so SSR
     # pins the hydrated signed_in state instead; the command path re-checks
     # auth server-side, so this is presentation-only.
-    # The hydration payload serialises state as Type.* literals; the
-    # proposal wizard's signed_in flag ships as Type.atom("true").
-    assert body =~ ~s[Type.atom("signed_in"), Type.atom("true")]
+    # The hydration payload serializes terms as hologram 0.13.x's tagged
+    # JSON (atoms as "a<name>", booleans are atoms too), so the proposal
+    # wizard's signed_in: true ships as the map entry "asigned_in","atrue"
+    # inside the boot-data JSON.
+    assert body =~ ~s["asigned_in","atrue"]
   end
 
   # ── problem + fields helpers (the SSR problem surface) ───────────────────

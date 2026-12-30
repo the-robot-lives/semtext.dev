@@ -25,6 +25,13 @@ defmodule SemtextWeb.Hologram.Components.Proposals.ReportForm do
   prop :slug, :string, default: ""
   # Public Turnstile site key; "" (default) = not configured (dev).
   prop :site_key, :string, default: ""
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :details, :any
+  state :open, :any
+  state :problem, :any
+  state :reason, :any
+  state :sent, :any
+  state :submitting, :any
 
   def init(_props, component, _server) do
     put_state(component,
@@ -51,6 +58,7 @@ defmodule SemtextWeb.Hologram.Components.Proposals.ReportForm do
 
   def action(:submit, _params, component) do
     token = read_turnstile_token()
+
     put_command(component, :file_report,
       slug: component.props.slug,
       reason: component.state.reason,

@@ -20,7 +20,7 @@
  * and hangs off the enhance below; see spec/data-visualizer.md §10.
  */
 
-import { param } from '../shared/attr.js';
+import { chrome, param } from '../shared/attr.js';
 import { warn } from '../shared/audience.js';
 import {
   inferSchema,
@@ -42,6 +42,7 @@ import { normalizeRef } from '../data/names.js';
 import { fetchSource } from './data-load.js';
 import { buildTable, wireSort, STAMP } from './data-tableview.js';
 import { registerBucket, wireQueryChrome, wireViewButtons, joinMintedName } from './data-query.js';
+import { mk, up } from '../shared/mkelem.js';
 import {
   applyDeepLinkToContainer,
   applyDeepLinkToSource,
@@ -74,7 +75,7 @@ export function enhanceDataVisualizerElement(el: Element): void {
   // reads the same statement it always did.
   el.querySelectorAll(':scope > sem-data-query, :scope > .sem-data-query').forEach((q) => {
     parkPayload(q);
-    q.setAttribute('data-sem-upgraded', '');
+    up(q);
   });
   // Joins + the default query chrome wire on every pass (both idempotent).
   wireQueryChrome(el);
@@ -237,10 +238,9 @@ function loadSource(src: Element): void {
     renderError(src, policy.reason);
     return;
   }
-  const pending = document.createElement('div');
-  pending.className = 'sem-data-pending';
+  const pending = mk(document, 'div', 'sem-data-pending');
   // Runtime chrome (§2.4): positional mapping must skip it.
-  pending.setAttribute('data-sem-chrome', '');
+  chrome(pending);
   pending.setAttribute('role', 'status');
   pending.textContent = 'Loading ' + href + '…';
   src.appendChild(pending);
@@ -277,10 +277,9 @@ function loadSource(src: Element): void {
  */
 export function parkPayload(el: Element): void {
   if (el.querySelector(':scope > .sem-data-raw')) return;
-  const raw = document.createElement('div');
-  raw.className = 'sem-data-raw';
+  const raw = mk(document, 'div', 'sem-data-raw');
   // Runtime chrome (§2.4): positional mapping must skip it.
-  raw.setAttribute('data-sem-chrome', '');
+  chrome(raw);
   while (el.firstChild) raw.appendChild(el.firstChild);
   el.insertBefore(raw, el.firstChild);
 }
@@ -297,10 +296,9 @@ function renderTable(src: Element, table: TableData, schema: ColumnSchema[], for
   const shown = visibleColumns(view, table.columns);
   const name = (param(src, 'name') ?? '').trim();
 
-  const body = document.createElement('div');
-  body.className = 'sem-data-body';
+  const body = mk(document, 'div', 'sem-data-body');
   // Runtime chrome (§2.4): positional mapping must skip it.
-  body.setAttribute('data-sem-chrome', '');
+  chrome(body);
   body.appendChild(buildTable(table, schema, shown, name));
   src.appendChild(body);
 
@@ -310,7 +308,7 @@ function renderTable(src: Element, table: TableData, schema: ColumnSchema[], for
   json.type = 'application/json';
   json.className = 'sem-data-schema';
   // Runtime chrome (§2.4): positional mapping must skip it.
-  json.setAttribute('data-sem-chrome', '');
+  chrome(json);
   json.textContent = JSON.stringify({
     name: name || null,
     format,
@@ -326,14 +324,14 @@ function renderTable(src: Element, table: TableData, schema: ColumnSchema[], for
   wireViewButtons(src, tableEl, table.columns);
   // A bucket-scoped deep link (§10) whose source landed late applies here.
   applyDeepLinkToSource(src);
-  src.setAttribute('data-sem-upgraded', '');
+  up(src);
 }
 
 function renderError(src: Element, message: string): void {
   const p = document.createElement('p');
   p.className = 'sem-data-error';
   // Runtime chrome (§2.4): positional mapping must skip it.
-  p.setAttribute('data-sem-chrome', '');
+  chrome(p);
   p.setAttribute('role', 'alert');
   p.textContent = 'sem-data-source: ' + message;
   src.appendChild(p);

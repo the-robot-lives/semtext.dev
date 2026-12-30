@@ -16,6 +16,8 @@ defmodule SemtextWeb.Hologram.Pages.SitemapPage do
 
   route "/sitemap"
   layout MainLayout, page_title: "Site Map"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :ok, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(_params, component, _server), do: put_state(component, :ok, true)

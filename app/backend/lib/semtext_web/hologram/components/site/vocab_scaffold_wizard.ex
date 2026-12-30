@@ -15,6 +15,11 @@ defmodule SemtextWeb.Hologram.Components.Site.VocabScaffoldWizard do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :elements_raw, :any
+  state :namespace, :any
+  state :ns_raw, :any
+  state :tags, :any
 
   alias SemtextWeb.Hologram.Components.Site.CodeWindow
 

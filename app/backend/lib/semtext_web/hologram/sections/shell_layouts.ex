@@ -11,6 +11,13 @@ defmodule SemtextWeb.Hologram.Sections.ShellLayouts do
   alias Semtext.StyleGuide.ThemeData
 
   prop :theme_slug, :string, default: "style-guide"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :active_shell, :any
+  state :login_email, :any
+  state :login_step, :any
+  state :shell_count, :any
+  state :shells, :any
+  state :tab, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(props, component, _server), do: do_init(props, component)
@@ -21,7 +28,6 @@ defmodule SemtextWeb.Hologram.Sections.ShellLayouts do
     shells = ThemeData.shell_layouts(slug)
 
     put_state(component,
-      theme_slug: slug,
       tab: "shells",
       shells: shells,
       shell_count: length(shells),

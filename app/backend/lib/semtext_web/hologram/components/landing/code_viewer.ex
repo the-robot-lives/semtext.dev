@@ -64,6 +64,11 @@ defmodule SemtextWeb.Hologram.Components.Landing.CodeViewer do
   prop :label, :string, default: "A minimal SemText document"
   prop :dom_id, :string, default: "code-viewer-text"
   prop :mime_type, :string, default: "text/html"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :copy_status, :any
+  state :download_status, :any
+  state :filename_st, :any
+  state :mime_type_st, :any
 
   def code_text, do: String.trim_trailing(@doc_html)
 
@@ -73,11 +78,8 @@ defmodule SemtextWeb.Hologram.Components.Landing.CodeViewer do
     code = code_text()
 
     put_state(component,
-      filename: props.filename,
-      caption: props.caption,
-      label: props.label,
-      dom_id: props.dom_id,
-      mime_type: props.mime_type,
+      filename_st: props.filename,
+      mime_type_st: props.mime_type,
       copy_status: "idle",
       download_status: "idle"
     )
@@ -140,9 +142,9 @@ defmodule SemtextWeb.Hologram.Components.Landing.CodeViewer do
       "window.SemtextLanding && SemtextLanding.saveText(" <>
         js_string(code_text()) <>
         ", " <>
-        js_string(component.state.filename) <>
+        js_string(component.state.filename_st) <>
         ", " <>
-        js_string(component.state.mime_type) <>
+        js_string(component.state.mime_type_st) <>
         ")"
     )
 

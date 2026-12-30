@@ -1,0 +1,1 @@
+import{a as t}from"./mkelem-CrhaVLwT.js";import{S as e}from"./base-Ca11Bg0e.js";class s extends e{calloutLabel(){return""}connectedCallback(){super.connectedCallback(),this.afterParse("callout",()=>{this.hasAttribute("role")||this.setAttribute("role","note"),this.hasAttribute("aria-label")||t(this,this.calloutLabel())})}}export{s as S};

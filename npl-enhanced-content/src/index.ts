@@ -44,6 +44,7 @@ export {
   writeLocal,
   removeLocal,
 } from './shared/state.js';
+import { onDomReady } from './shared/mkelem.js';
 
 /* Extraction — the former dist/semtext-extract.js (global SemTextExtract) */
 export type { SemRecord } from './extract/records.js';
@@ -64,10 +65,16 @@ import './lit/sem-facts.js';
 /* sem-question + sem-option — the quiz block (shipped 0.9.1, SEMTEX-009) */
 export { SemQuestion, SemOption } from './lit/sem-question.js';
 import './lit/sem-question.js';
+/* sem-open-questions — the open-question answer form (SEMTEX-082) */
+export { SemOpenQuestions, SemOpenQuestion } from './lit/sem-open-questions.js';
+import './lit/sem-open-questions.js';
 export { SemDetails } from './lit/sem-details.js';
 import './lit/sem-details.js';
 export { SemReveal } from './lit/sem-reveal.js';
 import './lit/sem-reveal.js';
+/* sem-view-menu — the floating header view controls (SEMTEX-083) */
+export { SemViewMenu } from './lit/sem-view-menu.js';
+import './lit/sem-view-menu.js';
 /* component inventory + related references (spec/schema/sem-component.md,
  * sem-see-also.md, 0.9.5) */
 export { SemComponent } from './lit/sem-component.js';
@@ -343,11 +350,7 @@ function rescan(): void {
 }
 
 if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  onDomReady(init);
   // The render-mode driver: one scan + mutation/attribute watches for
   // `render-mode="tui"` elements and every `<sem-tui>` subtree. Installed
   // after the handler scheduling above, so a same-event DOMContentLoaded

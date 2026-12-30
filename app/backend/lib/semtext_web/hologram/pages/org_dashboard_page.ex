@@ -20,6 +20,13 @@ defmodule SemtextWeb.Hologram.Pages.OrgDashboardPage do
   param :org_id, :string
   layout MainLayout, page_title: "Dashboard"
   middleware RequireAuth
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :member_count, :any
+  state :members_preview, :any
+  state :org, :any
+  state :organizations, :any
+  state :role, :any
+  state :user, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(params, component, server) do
@@ -32,7 +39,6 @@ defmodule SemtextWeb.Hologram.Pages.OrgDashboardPage do
     put_state(component,
       user: user,
       org: org,
-      org_id: params.org_id,
       organizations: orgs,
       member_count: length(members),
       members_preview: Enum.take(members, 5),
@@ -188,7 +194,8 @@ defmodule SemtextWeb.Hologram.Pages.OrgDashboardPage do
 
       other when is_map(other) ->
         %{
-          email: Map.get(other, :email) || Map.get(other, "email") || Map.get(other, :member_id) || "—",
+          email:
+            Map.get(other, :email) || Map.get(other, "email") || Map.get(other, :member_id) || "—",
           role: Map.get(other, :role) || Map.get(other, "role") || "member"
         }
 

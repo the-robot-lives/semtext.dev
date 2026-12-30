@@ -21,6 +21,16 @@ defmodule SemtextWeb.Hologram.Components.Proposals.DraftEditor do
   alias SemtextWeb.Hologram.Components.Proposals.ProblemNotice
 
   prop :draft, :map, default: %{}
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :attrs, :any
+  state :draft_slug, :any
+  state :element_tag, :any
+  state :example, :any
+  state :motivation, :any
+  state :problem, :any
+  state :saving, :any
+  state :summary, :any
+  state :title, :any
 
   def init(props, component, _server) do
     draft = Map.get(props, :draft) || %{}
@@ -67,7 +77,6 @@ defmodule SemtextWeb.Hologram.Components.Proposals.DraftEditor do
     put_state(component, problem: params.problem, saving: false)
   end
 
-
   # Commands cannot 302 (the client runtime has no redirect handling for
   # command responses) — they raise a :goto action instead; the action runs
   # client-side and navigates. URLs are always server-built (validated slug
@@ -110,9 +119,7 @@ defmodule SemtextWeb.Hologram.Components.Proposals.DraftEditor do
       end
     else
       {:auth, _} ->
-        put_action(server, :save_failed,
-          problem: Problems.problem("unauthenticated")
-        )
+        put_action(server, :save_failed, problem: Problems.problem("unauthenticated"))
     end
   end
 

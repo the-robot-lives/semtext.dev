@@ -1,10 +1,10 @@
-function x(e) {
+function _(e) {
   return `semtext-pkg-${e}.js`;
 }
 function X(e) {
   return import(
     /* @vite-ignore */
-    new URL(x(e), import.meta.url).href
+    new URL(_(e), import.meta.url).href
   ).then(
     (s) => s
   );
@@ -13,61 +13,61 @@ function J(e) {
   return e.includes("--help") || e.includes("-h");
 }
 function Q(e, s) {
-  const t = x(e.name), o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map();
+  const t = _(e.name), o = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map();
   for (const u of e.commands)
     u.man !== void 0 && i.set(u.name, u.man);
   let f = !1, c = !1, r = null;
   const l = () => (r ??= s().then(
     (u) => {
-      for (const d of u.commands) o.set(d.name, d);
-      for (const [d, h] of Object.entries(u.manPages ?? {})) a.set(d, h);
+      for (const h of u.commands) o.set(h.name, h);
+      for (const [h, d] of Object.entries(u.manPages ?? {})) a.set(h, d);
       return f = !0, !0;
     },
     () => (c = !0, !1)
   ), r), n = (u) => {
-    const d = () => o.get(u.name);
+    const h = () => o.get(u.name);
     return {
       name: u.name,
       // Help/completion surfaces read the stub's line — never the chunk.
       usage: u.usage,
-      run(h) {
-        const m = d();
+      run(d) {
+        const m = h();
         if (m !== void 0)
-          return m.run(h);
-        if (J(h.args)) {
-          h.out(u.usage);
+          return m.run(d);
+        if (J(d.args)) {
+          d.out(u.usage);
           return;
         }
-        h.err(`loading ${e.name}…`);
-        const p = h.err, b = h.exit;
+        (d.note ?? d.err).call(d, `loading ${e.name}…`);
+        const p = d.err, b = d.exit;
         let g = !1, I = !1;
-        const S = () => {
-          h.err = p, h.exit = b, I || b(g ? 1 : 0);
+        const w = () => {
+          d.err = p, d.exit = b, d.unnote?.(), I || b(g ? 1 : 0);
         };
         return l().then((y) => {
           if (!y) {
-            h.err(`${u.name}: package chunk failed to load (${t})`), h.exit(1);
+            w(), d.err(`${u.name}: package chunk failed to load (${t})`), d.exit(1);
             return;
           }
-          const v = d();
+          const v = h();
           if (v === void 0) {
-            h.err(`${u.name}: package chunk ${t} does not provide it`), h.exit(70);
+            w(), d.err(`${u.name}: package chunk ${t} does not provide it`), d.exit(70);
             return;
           }
-          return h.err = (w) => {
-            g = !0, p(w);
-          }, h.exit = (w) => {
-            I = !0, b(w);
-          }, Promise.resolve(v.run(h)).then(S, (w) => {
-            throw S(), w;
+          return d.err = (S) => {
+            g = !0, p(S);
+          }, d.exit = (S) => {
+            I = !0, b(S);
+          }, Promise.resolve(v.run(d)).then(w, (S) => {
+            throw w(), S;
           });
         });
       },
-      complete(h) {
-        return d()?.complete?.(h) ?? [];
+      complete(d) {
+        return h()?.complete?.(d) ?? [];
       },
-      app(h) {
-        return d()?.app?.(h) ?? null;
+      app(d) {
+        return h()?.app?.(d) ?? null;
       }
     };
   };
@@ -293,7 +293,7 @@ function k(e) {
   return e.endsWith(`
 `) ? s.slice(0, -1) : s;
 }
-const _ = new TextEncoder(), H = (e) => _.encode(e).length, $ = (e) => [...e];
+const H = new TextEncoder(), x = (e) => H.encode(e).length, $ = (e) => [...e];
 function E(e, s) {
   const t = [];
   let o = !1;
@@ -441,8 +441,8 @@ const re = {
     }, o = [];
     for (let m = 0; m < s.length; m++) {
       const p = s[m], b = (g) => {
-        const I = s[++m], S = Number(I);
-        return I === void 0 || I === "" || !Number.isInteger(S) || S < 0 ? (e.err(`grep: ${g}: invalid context length argument`), e.exit(2), !1) : (g === "A" ? t.after = S : (g === "B" || (t.after = S), t.before = S), !0);
+        const I = s[++m], w = Number(I);
+        return I === void 0 || I === "" || !Number.isInteger(w) || w < 0 ? (e.err(`grep: ${g}: invalid context length argument`), e.exit(2), !1) : (g === "A" ? t.after = w : (g === "B" || (t.after = w), t.before = w), !0);
       };
       if (p === "-E" || p === "--extended-regexp") t.E = !0;
       else if (p === "-F" || p === "--fixed-strings") t.F = !0;
@@ -514,23 +514,23 @@ const re = {
           e.err(`grep: ${m}: Is a directory`), n = !0;
           continue;
         }
-        const g = (I, S) => {
-          for (const y of [...I.children].sort((v, w) => v.name.localeCompare(w.name))) {
-            const v = `${S}/${y.name}`;
+        const g = (I, w) => {
+          for (const y of [...I.children].sort((v, S) => v.name.localeCompare(S.name))) {
+            const v = `${w}/${y.name}`;
             y.kind === "dir" ? g(y, v) : l.push({ label: v, text: y.content });
           }
         };
         g(b, m.replace(/\/+$/, ""));
       }
     const u = l.length > 1 || l.some((m) => m.label !== null);
-    let d = !1;
-    const h = new RegExp(f.source, f.flags + "g");
+    let h = !1;
+    const d = new RegExp(f.source, f.flags + "g");
     for (const m of l) {
       const p = k(m.text), b = p.map((y) => {
         const v = f.test(y);
         return t.v ? !v : v;
       }), g = b.some(Boolean);
-      if (g && (d = !0), t.l || t.L) {
+      if (g && (h = !0), t.l || t.L) {
         t.l === g && e.out(m.label ?? "(standard input)");
         continue;
       }
@@ -540,47 +540,47 @@ const re = {
         continue;
       }
       const I = (y, v) => {
-        const w = [];
-        if (u && m.label !== null && w.push(c ? te + m.label + R : m.label), t.n) {
+        const S = [];
+        if (u && m.label !== null && S.push(c ? te + m.label + R : m.label), t.n) {
           const P = String(y + 1);
-          w.push(c ? (v === "match" ? ee : B) + P + R : P);
+          S.push(c ? (v === "match" ? ee : B) + P + R : P);
         }
         const A = v === "match" ? ":" : "-";
-        return w.length === 0 ? "" : w.join(A) + A;
+        return S.length === 0 ? "" : S.join(A) + A;
       };
       if (t.o && !t.v) {
         for (let y = 0; y < p.length; y++) {
           if (!b[y]) continue;
-          h.lastIndex = 0;
+          d.lastIndex = 0;
           let v;
-          for (; (v = h.exec(p[y])) !== null; )
-            e.out(I(y, "match") + (c ? F + v[0] + R : v[0])), v[0] === "" && h.lastIndex++;
+          for (; (v = d.exec(p[y])) !== null; )
+            e.out(I(y, "match") + (c ? F + v[0] + R : v[0])), v[0] === "" && d.lastIndex++;
         }
         continue;
       }
       if (t.o) continue;
-      const S = [];
+      const w = [];
       for (let y = 0; y < p.length; y++) {
         if (!b[y]) continue;
-        const v = Math.max(0, y - t.before), w = Math.min(p.length - 1, y + t.after), A = S[S.length - 1], P = A === void 0 ? -1 : A[A.length - 1][0];
+        const v = Math.max(0, y - t.before), S = Math.min(p.length - 1, y + t.after), A = w[w.length - 1], P = A === void 0 ? -1 : A[A.length - 1][0];
         if (A !== void 0 && v <= P + 1)
-          for (let T = P + 1; T <= w; T++)
+          for (let T = P + 1; T <= S; T++)
             A.push([T, b[T] ? "match" : "context"]);
         else {
           const T = [];
-          for (let q = v; q <= w; q++) T.push([q, b[q] ? "match" : "context"]);
-          S.push(T);
+          for (let q = v; q <= S; q++) T.push([q, b[q] ? "match" : "context"]);
+          w.push(T);
         }
       }
-      for (let y = 0; y < S.length; y++) {
+      for (let y = 0; y < w.length; y++) {
         y > 0 && e.out(c ? B + "--" + R : "--");
-        for (const [v, w] of S[y]) {
-          const A = p[v], P = c && w === "match" ? A.replace(h, F + "$&" + R) : A;
-          e.out(I(v, w) + P);
+        for (const [v, S] of w[y]) {
+          const A = p[v], P = c && S === "match" ? A.replace(d, F + "$&" + R) : A;
+          e.out(I(v, S) + P);
         }
       }
     }
-    n ? e.exit(2) : e.exit(d ? 0 : 1);
+    n ? e.exit(2) : e.exit(h ? 0 : 1);
   }
 };
 function ie(e) {
@@ -667,29 +667,29 @@ const fe = {
       else if (u === "-h") t.human = !0;
       else if (u === "-V") t.version = !0;
       else if (u === "-t") {
-        const d = s[++n];
-        if (d === void 0 || d === "") {
+        const h = s[++n];
+        if (h === void 0 || h === "") {
           e.err("sort: option -t requires an argument"), e.exit(2);
           return;
         }
-        const h = C(d);
-        if ($(h).length !== 1) {
+        const d = C(h);
+        if ($(d).length !== 1) {
           e.err("sort: multi-character tab"), e.exit(2);
           return;
         }
-        t.tab = h;
+        t.tab = d;
       } else if (u === "-k") {
-        const d = s[++n];
-        if (d === void 0 || d === "") {
+        const h = s[++n];
+        if (h === void 0 || h === "") {
           e.err("sort: option -k requires an argument"), e.exit(2);
           return;
         }
-        const h = ie(d);
-        if (typeof h == "string") {
-          e.err(`sort: invalid specification '${h}'`), e.exit(2);
+        const d = ie(h);
+        if (typeof d == "string") {
+          e.err(`sort: invalid specification '${d}'`), e.exit(2);
           return;
         }
-        t.keys.push(h);
+        t.keys.push(d);
       } else {
         if (u === "--") continue;
         if (u.startsWith("--")) {
@@ -710,25 +710,25 @@ const fe = {
       keys: t.keys.map((u) => W(n, u, t.tab))
     })), r = (n) => n.n ? "numeric" : n.h ? "human" : f;
     c.sort((n, u) => {
-      for (let h = 0; h < t.keys.length; h++) {
-        const m = t.keys[h], p = O(n.keys[h], u.keys[h], r(m));
+      for (let d = 0; d < t.keys.length; d++) {
+        const m = t.keys[d], p = O(n.keys[d], u.keys[d], r(m));
         if (p !== 0) return m.r ?? t.reverse ? -p : p;
       }
-      const d = O(n.line, u.line, f);
-      return d !== 0 ? t.reverse ? -d : d : 0;
+      const h = O(n.line, u.line, f);
+      return h !== 0 ? t.reverse ? -h : h : 0;
     });
     let l = c.map((n) => n.line);
     if (t.unique) {
-      const n = (d, h) => {
+      const n = (h, d) => {
         for (let m = 0; m < t.keys.length; m++) {
           const p = t.keys[m];
-          if (O(W(d, p, t.tab), W(h, p, t.tab), r(p)) !== 0)
+          if (O(W(h, p, t.tab), W(d, p, t.tab), r(p)) !== 0)
             return !1;
         }
-        return t.keys.length > 0 ? !0 : O(d, h, f) === 0;
+        return t.keys.length > 0 ? !0 : O(h, d, f) === 0;
       }, u = [];
-      for (const d of l)
-        u.length > 0 && n(u[u.length - 1], d) || u.push(d);
+      for (const h of l)
+        u.length > 0 && n(u[u.length - 1], h) || u.push(h);
       l = u;
     }
     for (const n of l) e.out(n);
@@ -794,7 +794,7 @@ const fe = {
         l: k(r.text).length,
         w: r.text.trim() === "" ? 0 : r.text.trim().split(/\s+/).length,
         m: $(r.text).length,
-        c: H(r.text)
+        c: x(r.text)
       };
       c.l += l.l, c.w += l.w, c.m += l.m, c.c += l.c;
       const n = i.map((u) => String(l[u]).padStart(7)).join("");
@@ -807,7 +807,7 @@ const fe = {
   }
 };
 function L(e, s, t) {
-  const a = _.encode(e).slice(s, t);
+  const a = H.encode(e).slice(s, t);
   return new TextDecoder("utf-8", { fatal: !1 }).decode(a);
 }
 function U(e, s, t) {
@@ -820,25 +820,25 @@ function K(e) {
     let a = 10, i = null, f = !1, c = !1;
     const r = [];
     for (let n = 0; n < o.length; n++) {
-      const u = o[n], d = (h, m) => {
+      const u = o[n], h = (d, m) => {
         if (m === void 0)
-          return t.err(`${s}: option -${h === "lines" ? "n" : "c"} requires an argument`), t.exit(1), null;
+          return t.err(`${s}: option -${d === "lines" ? "n" : "c"} requires an argument`), t.exit(1), null;
         let p = m, b = !1;
         e && p.startsWith("+") ? (b = !0, p = p.slice(1)) : !e && p.startsWith("+") && (p = p.slice(1));
-        const g = U(p, s, h);
-        return typeof g == "string" ? (t.err(g), t.exit(1), null) : (h === "lines" ? (a = g, f = b) : (i = g, c = b), g);
+        const g = U(p, s, d);
+        return typeof g == "string" ? (t.err(g), t.exit(1), null) : (d === "lines" ? (a = g, f = b) : (i = g, c = b), g);
       };
       if (u === "-n") {
-        if (d("lines", o[++n]) === null) return;
+        if (h("lines", o[++n]) === null) return;
       } else if (u === "-c") {
-        if (d("bytes", o[++n]) === null) return;
+        if (h("bytes", o[++n]) === null) return;
       } else if (/^-\d+$/.test(u)) {
-        const h = U(u.slice(1), s, "lines");
-        if (typeof h == "string") {
-          t.err(h), t.exit(1);
+        const d = U(u.slice(1), s, "lines");
+        if (typeof d == "string") {
+          t.err(d), t.exit(1);
           return;
         }
-        a = h;
+        a = d;
       } else if (u !== "-f") {
         if (u === "--") continue;
         if (u.startsWith("--")) {
@@ -855,14 +855,14 @@ function K(e) {
       for (let n = 0; n < l.length; n++) {
         const u = l[n];
         if (l.length > 1 && (n > 0 && t.out(""), t.out(`==> ${u.label} <==`)), i !== null) {
-          const m = e ? c ? L(u.text, i - 1, 1 / 0) : L(u.text, Math.max(0, H(u.text) - i), 1 / 0) : L(u.text, 0, i);
+          const m = e ? c ? L(u.text, i - 1, 1 / 0) : L(u.text, Math.max(0, x(u.text) - i), 1 / 0) : L(u.text, 0, i);
           if (m === "") continue;
           for (const p of m.replace(/\n$/, "").split(`
 `)) t.out(p);
           continue;
         }
-        const d = k(u.text), h = e ? f ? d.slice(Math.max(0, a - 1)) : a === 0 ? [] : d.slice(-a) : d.slice(0, a);
-        for (const m of h) t.out(m);
+        const h = k(u.text), d = e ? f ? h.slice(Math.max(0, a - 1)) : a === 0 ? [] : h.slice(-a) : h.slice(0, a);
+        for (const m of d) t.out(m);
       }
   };
 }
@@ -876,29 +876,29 @@ const he = { name: "head", usage: N("head"), run: K(!1) }, pe = { name: "tail", 
     for (let n = 0; n < s.length; n++) {
       const u = s[n];
       if (u === "-d") {
-        const d = s[++n];
-        if (d === void 0) {
+        const h = s[++n];
+        if (h === void 0) {
           e.err("cut: option -d requires an argument"), e.exit(1);
           return;
         }
-        if (i = !0, t = C(d), $(t).length !== 1) {
+        if (i = !0, t = C(h), $(t).length !== 1) {
           e.err("cut: the delimiter must be a single character"), e.exit(1);
           return;
         }
       } else if (u === "-f") {
-        const d = s[++n];
-        if (d === void 0) {
+        const h = s[++n];
+        if (h === void 0) {
           e.err("cut: option -f requires an argument"), e.exit(1);
           return;
         }
-        o = d;
+        o = h;
       } else if (u === "-c") {
-        const d = s[++n];
-        if (d === void 0) {
+        const h = s[++n];
+        if (h === void 0) {
           e.err("cut: option -c requires an argument"), e.exit(1);
           return;
         }
-        a = d;
+        a = h;
       } else {
         if (u === "--") continue;
         if (u.startsWith("--")) {
@@ -934,16 +934,16 @@ const he = { name: "head", usage: N("head"), run: K(!1) }, pe = { name: "tail", 
               e.out(u);
               continue;
             }
-            const d = u.split(t), h = [];
-            for (let m = 1; m <= d.length; m++)
-              z(r, m) && h.push(d[m - 1]);
-            e.out(h.join(t));
+            const h = u.split(t), d = [];
+            for (let m = 1; m <= h.length; m++)
+              z(r, m) && d.push(h[m - 1]);
+            e.out(d.join(t));
           } else {
-            const d = $(u);
-            let h = "";
-            for (let m = 1; m <= d.length; m++)
-              z(r, m) && (h += d[m - 1]);
-            e.out(h);
+            const h = $(u);
+            let d = "";
+            for (let m = 1; m <= h.length; m++)
+              z(r, m) && (d += h[m - 1]);
+            e.out(d);
           }
   }
 }, ge = {
@@ -1054,10 +1054,10 @@ const ye = {
     const r = (n) => t.c ? !i.includes(n) : i.includes(n);
     let l = e.stdin;
     if (t.d ? l = $(l).filter((n) => !r(n)).join("") : l = $(l).map((n) => c.get(n) ?? n).join(""), t.s) {
-      const n = (d) => t.d || o.length < 2 || t.c ? r(d) : f.includes(d);
+      const n = (h) => t.d || o.length < 2 || t.c ? r(h) : f.includes(h);
       let u = "";
-      for (const d of $(l))
-        d === u[u.length - 1] && n(d) || (u += d);
+      for (const h of $(l))
+        h === u[u.length - 1] && n(h) || (u += h);
       l = u;
     }
     if (l !== "")
@@ -1115,50 +1115,50 @@ const ye = {
   run(e) {
     const s = E(e.args, "nI"), t = { zero: !1, max: null, repl: null, noRunIfEmpty: !1 }, o = [];
     let a = !1;
-    for (let d = 0; d < s.length; d++) {
-      const h = s[d];
+    for (let h = 0; h < s.length; h++) {
+      const d = s[h];
       if (a) {
-        o.push(h);
+        o.push(d);
         continue;
       }
-      if (h === "--")
+      if (d === "--")
         a = !0;
-      else if (h === "-0") t.zero = !0;
-      else if (h === "-r" || h === "--no-run-if-empty") t.noRunIfEmpty = !0;
-      else if (h === "-n") {
-        const m = Number(s[++d]);
+      else if (d === "-0") t.zero = !0;
+      else if (d === "-r" || d === "--no-run-if-empty") t.noRunIfEmpty = !0;
+      else if (d === "-n") {
+        const m = Number(s[++h]);
         if (!Number.isInteger(m) || m < 1) {
           e.err("xargs: invalid number for -n"), e.exit(1);
           return;
         }
         t.max = m;
-      } else if (h === "-I") {
-        const m = s[++d];
+      } else if (d === "-I") {
+        const m = s[++h];
         if (m === void 0 || m === "") {
           e.err("xargs: option -I requires an argument"), e.exit(1);
           return;
         }
         t.repl = m;
-      } else if (h.startsWith("-") && h !== "-") {
-        e.err(`xargs: invalid option -- '${h[1]}'`), e.exit(1);
+      } else if (d.startsWith("-") && d !== "-") {
+        e.err(`xargs: invalid option -- '${d[1]}'`), e.exit(1);
         return;
-      } else o.push(h);
+      } else o.push(d);
     }
     if (e.stdin === null) {
       e.err("xargs: no input (pipe one in)"), e.exit(1);
       return;
     }
     const i = e.stdin.endsWith(`
-`) ? e.stdin.slice(0, -1) : e.stdin, f = t.zero ? i.split("\0").filter((d) => d !== "") : i.trim() === "" ? [] : i.trim().split(/\s+/), c = o[0] ?? "echo", r = o.slice(1), l = e.commands.get(c);
+`) ? e.stdin.slice(0, -1) : e.stdin, f = t.zero ? i.split("\0").filter((h) => h !== "") : i.trim() === "" ? [] : i.trim().split(/\s+/), c = o[0] ?? "echo", r = o.slice(1), l = e.commands.get(c);
     if (!l) {
       e.err(`xargs: ${c}: No such file or directory`), e.exit(127);
       return;
     }
     let n = !1;
-    const u = (d) => {
-      let h = 0, m = 0;
+    const u = (h) => {
+      let d = 0, m = 0;
       const p = {
-        args: d.slice(1),
+        args: h.slice(1),
         stdin: null,
         vfs: e.vfs,
         state: e.state,
@@ -1170,27 +1170,27 @@ const ye = {
         },
         emit: (g) => e.emit(g),
         exit: (g) => {
-          h = g;
+          d = g;
         }
       };
       try {
         l.run(p);
       } catch (g) {
-        e.err(`xargs: ${c}: ${g instanceof Error ? g.message : String(g)}`), h = 1;
+        e.err(`xargs: ${c}: ${g instanceof Error ? g.message : String(g)}`), d = 1;
       }
-      const b = h !== 0 ? h : m > 0 ? 1 : 0;
+      const b = d !== 0 ? d : m > 0 ? 1 : 0;
       b >= 1 && b <= 125 && (n = !0);
     };
     if (f.length === 0) {
       if (t.noRunIfEmpty) return;
       u([c, ...r]);
     } else if (t.repl !== null)
-      for (const d of f)
-        u([c, ...r.map((h) => h.split(t.repl).join(d))]);
+      for (const h of f)
+        u([c, ...r.map((d) => d.split(t.repl).join(h))]);
     else {
-      const d = t.max ?? f.length;
-      for (let h = 0; h < f.length; h += d)
-        u([c, ...r, ...f.slice(h, h + d)]);
+      const h = t.max ?? f.length;
+      for (let d = 0; d < f.length; d += h)
+        u([c, ...r, ...f.slice(d, d + h)]);
     }
     e.exit(n ? 123 : 0);
   }
@@ -1404,8 +1404,8 @@ const ye = {
             let n = l + t;
             if (o) {
               let u = -1;
-              for (let d = l; d < l + t; d++)
-                (r[d] === " " || r[d] === "	") && (u = d);
+              for (let h = l; h < l + t; h++)
+                (r[h] === " " || r[h] === "	") && (u = h);
               u >= l + 1 && (n = u + 1);
             }
             e.out(r.slice(l, n).join("")), l = n;
@@ -1467,8 +1467,8 @@ const ye = {
         let l = "", n = 0;
         for (const u of $(r))
           if (u === "	") {
-            const d = f(n);
-            l += " ".repeat(Math.max(1, d - n)), n = d;
+            const h = f(n);
+            l += " ".repeat(Math.max(1, h - n)), n = h;
           } else
             l += u, n++;
         e.out(l);

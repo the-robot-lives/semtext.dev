@@ -23,6 +23,11 @@ defmodule SemtextWeb.Hologram.Pages.ShowcaseDataViewerPage do
       "Data in the document: a sortable, filterable table whose authored <table> is the contract — no JSON payload, no loader, the markup is the source of truth.",
     canonical: "https://semtext.dev/showcase/data-viewer/"
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :example, :any
+  state :groups, :any
+  state :lines, :any
+
   @example ~S"""
   <sem-enhanced-document>
     <h1 data-kind="title">Service inventory</h1>

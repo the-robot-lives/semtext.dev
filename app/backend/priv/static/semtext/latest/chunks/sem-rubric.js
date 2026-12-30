@@ -1,1 +1,1 @@
-import{S as e}from"./base-BKd1N4qP.js";import"./lit-element-DWovE5T-.js";class r extends e{}e.register("sem-rubric",r);
+import{S as e}from"./base-Ca11Bg0e.js";import"./lit-element-DWovE5T-.js";import"./mkelem-CrhaVLwT.js";class r extends e{}e.register("sem-rubric",r);

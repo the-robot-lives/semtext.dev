@@ -1,1 +1,1 @@
-import{A as t}from"./reference-shared-DbqGrTZI.js";import{d as e}from"./shared-BFT5ldMs.js";import"./chrome-CW-g0rG5.js";class i extends t{static{this.refKind="project"}}e("agent-kit-project",i);
+import{A as t}from"./reference-shared-ZLCIPVVU.js";import{d as e}from"./shared-BLzcw_xn.js";import"./chrome-CV8GebMs.js";import"./mkelem-kdUt7lrg.js";class i extends t{static{this.refKind="project"}}e("agent-kit-project",i);

@@ -21,6 +21,7 @@
  */
 
 import type { CameraMotion, CameraPreset, ViewerInstance } from './draftamo-diagram-3d-adapter.js';
+import { mk , aria} from '../../shared/mkelem.js';
 
 /** Preset menu entries — rendered only when the bundle exports `setCameraPose`. */
 export const CAM_PRESETS: { id: CameraPreset; label: string }[] = [
@@ -43,10 +44,9 @@ export function reducedMotion(): boolean {
  * the instance exposes no camera surface at all (no dead chrome).
  */
 export function buildCameraToolbar(viewer: ViewerInstance): HTMLElement | null {
-  const bar = document.createElement('div');
-  bar.className = 'semext-draftamo-diagram-cameras';
+  const bar = mk(document, 'div', 'semext-draftamo-diagram-cameras');
   bar.setAttribute('role', 'toolbar');
-  bar.setAttribute('aria-label', 'Diagram camera controls');
+  aria(bar, 'Diagram camera controls');
   bar.style.cssText = 'position:absolute;top:6px;left:6px;z-index:10;display:flex;gap:4px;align-items:center;'
     + 'font:.75rem system-ui,sans-serif;background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.15);'
     + 'border-radius:6px;padding:2px 4px;';
@@ -57,12 +57,12 @@ export function buildCameraToolbar(viewer: ViewerInstance): HTMLElement | null {
   };
   const button = (label: string, title: string, show: boolean, on: () => void): HTMLButtonElement | null => {
     if (!show) return null;
-    const b = document.createElement('button');
+    const b = mk(document, 'button');
     b.type = 'button';
     b.className = 'semext-draftamo-diagram-cam';
     b.textContent = label;
     b.title = title;
-    b.setAttribute('aria-label', title);
+    aria(b, title);
     b.style.cssText = 'min-width:24px;padding:1px 6px;cursor:pointer;';
     b.addEventListener('click', on);
     bar.append(b);
@@ -85,7 +85,7 @@ export function buildCameraToolbar(viewer: ViewerInstance): HTMLElement | null {
     const paint = (): void => {
       fly!.textContent = flying ? 'Orbit' : 'Fly';
       fly!.title = flying ? 'Switch to orbit camera' : 'Switch to fly camera';
-      fly!.setAttribute('aria-label', fly!.title);
+      aria(fly!, fly!.title);
       fly!.setAttribute('aria-pressed', String(flying));
     };
     fly = button('', '', true, () => {
@@ -99,7 +99,7 @@ export function buildCameraToolbar(viewer: ViewerInstance): HTMLElement | null {
   if (typeof viewer.setCameraPose === 'function') {
     const sel = document.createElement('select');
     sel.className = 'semext-draftamo-diagram-cam';
-    sel.setAttribute('aria-label', 'Camera preset');
+    aria(sel, 'Camera preset');
     sel.style.cssText = 'padding:1px 2px;cursor:pointer;';
     for (const p of CAM_PRESETS) {
       const o = document.createElement('option');
@@ -114,8 +114,7 @@ export function buildCameraToolbar(viewer: ViewerInstance): HTMLElement | null {
   }
 
   if (bar.children.length > 0) {
-    const help = document.createElement('div');
-    help.className = 'semext-draftamo-diagram-cam-help';
+    const help = mk(document, 'div', 'semext-draftamo-diagram-cam-help');
     const helpId = `semext-dd-help-${++helpSeq}`;
     help.id = helpId;
     help.hidden = true;

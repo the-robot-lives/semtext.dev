@@ -11,6 +11,9 @@ defmodule SemtextWeb.Hologram.Components.Landing.HeaderMenu do
   data action) — noted in the port-landing report.
   """
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :mobile_links, :any
+  state :open, :any
 
   @mobile_links [
     %{href: "/#try", label: "See it work"},

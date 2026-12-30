@@ -9,6 +9,22 @@ defmodule SemtextWeb.Hologram.Sections.YamlConfig do
   alias Semtext.StyleGuide.ThemeData
 
   prop :theme_slug, :string, default: "style-guide"
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :active_name, :any
+  state :at_end, :any
+  state :at_start, :any
+  state :content, :any
+  state :dirty, :any
+  state :editor_rows, :any
+  state :file_index, :any
+  state :line_count, :any
+  state :original, :any
+  state :save_disabled, :any
+  state :saveable, :any
+  state :section, :any
+  state :short, :any
+  state :status, :any
+  state :variant, :any
 
   # <REMOVED UUID HERE> init :: auto-generated pointer for public function init
   def init(props, component, _server), do: do_init(props, component)
@@ -236,6 +252,7 @@ defmodule SemtextWeb.Hologram.Sections.YamlConfig do
 
   defp editor_rows(content) do
     n = line_count(content)
+
     cond do
       n < 16 -> 16
       n > 36 -> 36
