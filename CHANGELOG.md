@@ -2,6 +2,7 @@
 
 ## 2026-12-30
 
+- fix(hologram): declare component state keys for hologram 0.13.5 (PR #268, INFRAS-074) — ~385 `state :key, :any` declarations across 57 Hologram pages/components/sections + 8 shadow-put fixes (state copies renamed/dropped where a prop or param holder serves the template reads) + 7-file follow-up for one-liner `put_state(c, key: value)` calls; resolves the StateError render failures in the CI test job.
 - chore(deps): security dependency update — hologram 0.13.5 (PR #267, INFRAS-074) — pin `~> 0.13.5` in app/backend/mix.exs + lockfile refresh (hologram 0.13.5, postgrex 0.23.1, jose 1.11.12); app/backend compiles clean.
 
 ## 2026-11-24
