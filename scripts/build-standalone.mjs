@@ -20,6 +20,9 @@
  * Markers (HTML comments, so a source page stays valid HTML on its own):
  *
  *   <!-- sem:inline bundle -->                     dist/semtext.js
+ *       (every script/style inline is escaped: a payload carrying a literal
+ *        `</script` or `</style` — XSS fixtures, generated markup strings —
+ *        must not terminate the element it is embedded in)
  *   <!-- sem:inline reading -->                    dist/semtext-reading.js
  *   <!-- sem:inline extract -->                    dist/semtext-extract.js
  *   <!-- sem:inline md -->                         dist/semtext-md.js
@@ -61,7 +64,7 @@ import { gzipSync } from 'node:zlib';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, basename } from 'node:path';
-import { stripScripts, specAssetRefs, rewriteSpecPage } from './standalone-lib.mjs';
+import { stripScripts, specAssetRefs, rewriteSpecPage, escapeScriptContent, escapeStyleContent } from './standalone-lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = resolve(root, 'dist', 'demo');
@@ -100,21 +103,27 @@ function readOrDie(path, marker) {
 }
 
 function expand(kind, arg) {
+  // Everything embedded here travels through escapeScriptContent /
+  // escapeStyleContent: a bundle or stylesheet carries author- and
+  // fixture-controlled text (XSS samples, generated markup strings) whose
+  // literal `</script` / `</style` would terminate this page's own element.
+  // Always expand through this function-form callback — a string-form
+  // replacement would expand `$&`/`$'` sequences inside the payload.
   switch (kind) {
     case 'bundle':
-      return `<script>\n${readOrDie(resolve(root, 'dist/semtext.js'), 'bundle')}\n</script>`;
+      return `<script>\n${escapeScriptContent(readOrDie(resolve(root, 'dist/semtext.js'), 'bundle'))}\n</script>`;
     case 'reading':
-      return `<script id="sem-reading">\n${readOrDie(resolve(root, 'dist/semtext-reading.js'), 'reading')}\n</script>`;
+      return `<script id="sem-reading">\n${escapeScriptContent(readOrDie(resolve(root, 'dist/semtext-reading.js'), 'reading'))}\n</script>`;
     case 'extract':
-      return `<script id="sem-extract">\n${readOrDie(resolve(root, 'dist/semtext-extract.js'), 'extract')}\n</script>`;
+      return `<script id="sem-extract">\n${escapeScriptContent(readOrDie(resolve(root, 'dist/semtext-extract.js'), 'extract'))}\n</script>`;
     case 'md':
-      return `<script id="sem-md">\n${readOrDie(resolve(root, 'dist/semtext-md.js'), 'md')}\n</script>`;
+      return `<script id="sem-md">\n${escapeScriptContent(readOrDie(resolve(root, 'dist/semtext-md.js'), 'md'))}\n</script>`;
     case 'theme': {
       if (!arg) throw new Error('marker "theme" requires a theme name');
-      return `<style data-sem-theme-source="${arg}">\n${readOrDie(resolve(root, 'themes', `${arg}.css`), 'theme')}\n</style>`;
+      return `<style data-sem-theme-source="${arg}">\n${escapeStyleContent(readOrDie(resolve(root, 'themes', `${arg}.css`), 'theme'))}\n</style>`;
     }
     case 'vocabulary':
-      return `<style data-sem-vocabulary>\n${readOrDie(resolve(root, 'themes/_vocabulary.css'), 'vocabulary')}\n</style>`;
+      return `<style data-sem-vocabulary>\n${escapeStyleContent(readOrDie(resolve(root, 'themes/_vocabulary.css'), 'vocabulary'))}\n</style>`;
     case 'size':
       return sizeParts(arg, 'size').text;
     case 'size-mg':

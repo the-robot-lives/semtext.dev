@@ -7,8 +7,34 @@
 //   Scenario: specAssetRefs lists real relative links only, resolved per prefix
 //   Scenario: rewriteSpecPage rewrites ../dist/ on real tags and leaves listings alone
 
+//   Scenario: escapeScriptContent escapes </script so a bundle cannot end its own element
+//   Scenario: escapeScriptContent leaves an already-escaped payload untouched
+//   Scenario: escapeStyleContent escapes </style in CSS payloads
+
 import { describe, it, expect } from 'vitest';
-import { stripScripts, specAssetRefs, rewriteSpecPage } from '../../scripts/standalone-lib.mjs';
+import { stripScripts, specAssetRefs, rewriteSpecPage, escapeScriptContent, escapeStyleContent } from '../../scripts/standalone-lib.mjs';
+
+describe('escapeScriptContent', () => {
+  it('escapes every unescaped </script so an embedded bundle cannot terminate its own element', () => {
+    const out = escapeScriptContent('const t = "<script defer src=\\"../dist/semtext.js\\"></script>"; const u = `</SCRIPT>`;', 'test-bundle');
+    expect(out).not.toMatch(/<\/script/i);
+    expect(out).toContain('<\\/script>');
+    expect(out).toContain('<\\/SCRIPT>');
+    // Round-trips: `\/` is `/` inside a JS string, so the runtime value is unchanged.
+    expect(new Function(`${out}; return t;`)()).toBe('<script defer src="../dist/semtext.js"></script>');
+  });
+
+  it('leaves an already-escaped payload byte-identical', () => {
+    const js = 'const sample = "<script>alert(\'pwn\')<\\/script>";';
+    expect(escapeScriptContent(js)).toBe(js);
+  });
+});
+
+describe('escapeStyleContent', () => {
+  it('escapes </style in an embedded stylesheet payload', () => {
+    expect(escapeStyleContent('.a::after{content:"</style>"}')).toBe('.a::after{content:"<\\/style>"}');
+  });
+});
 
 describe('stripScripts', () => {
   it('removes every script element and the markers they leave', () => {
