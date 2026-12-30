@@ -1,0 +1,1 @@
+const o=(e,t,a)=>{const n=e.createElement(t);return a&&(n.className=a),n},s=(e,t)=>{e.setAttribute("aria-label",t)},d=e=>{e.setAttribute("data-sem-upgraded","")},r=e=>{document.readyState==="loading"?document.addEventListener("DOMContentLoaded",e,{once:!0}):e()};export{s as a,o as m,r as o,d as u};

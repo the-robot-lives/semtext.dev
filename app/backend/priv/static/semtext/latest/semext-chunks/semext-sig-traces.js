@@ -1,4 +1,4 @@
-import{d as o,s as a,A as c,b as i}from"./shared-Bb_sVdqG.js";import{C as m}from"./cached-embed-Cg1SsQFY.js";import{s as l}from"./sig-link-B7QBd320.js";import"./mkelem-BhCjU7kc.js";function d(t){const r=t?.traces;return Array.isArray(r)?r.filter(s=>!!s&&typeof s=="object"):[]}class p extends m{renderChrome(r){const s=d(r),n=l({query:a(this,"query"),range:a(this,"range"),env:a(this,"env")});return i`
+import{d as o,s as a,A as c,b as i}from"./shared-BkWJMTVc.js";import{C as m}from"./cached-embed-CfocZdC4.js";import{s as l}from"./sig-link-B7QBd320.js";import"./mkelem-kdUt7lrg.js";function d(t){const r=t?.traces;return Array.isArray(r)?r.filter(s=>!!s&&typeof s=="object"):[]}class p extends m{renderChrome(r){const s=d(r),n=l({query:a(this,"query"),range:a(this,"range"),env:a(this,"env")});return i`
       <div class="semext-sig-card">
         ${s.length?i`
               <ul class="semext-sig-traces">

@@ -1,4 +1,4 @@
-import{C as n,a as m,A as r,b as a,d as o}from"./shared-DgOVz57_.js";import{a as c,b as p}from"./chrome-BbVY9odE.js";import"./mkelem-BhCjU7kc.js";class d extends n{static{this.properties={...m,src:{type:String},mime:{type:String}}}constructor(){super(),this.src="",this.mime=""}updated(t){super.updated(t),this.afterParse("akit-asset-chrome",()=>this.#t())}#t(){c(this,"agent-kit-asset-chrome",()=>{const t=(this.src??"").trim(),e=(this.mime??"").trim(),s=p(this,"agent-kit-caption");return a`${t?a`<img
+import{C as n,a as m,A as r,b as a,d as o}from"./shared-BLzcw_xn.js";import{a as c,b as p}from"./chrome-CV8GebMs.js";import"./mkelem-kdUt7lrg.js";class d extends n{static{this.properties={...m,src:{type:String},mime:{type:String}}}constructor(){super(),this.src="",this.mime=""}updated(t){super.updated(t),this.afterParse("akit-asset-chrome",()=>this.#t())}#t(){c(this,"agent-kit-asset-chrome",()=>{const t=(this.src??"").trim(),e=(this.mime??"").trim(),s=p(this,"agent-kit-caption");return a`${t?a`<img
               class="agent-kit-asset-image"
               src=${t}
               alt=${s||"asset"}
