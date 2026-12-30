@@ -348,7 +348,8 @@
       ],
       "attributes": {},
       "children": [
-        "question"
+        "question",
+        "sem-option"
       ],
       "childRules": [
         {
@@ -358,6 +359,22 @@
           "requireText": true
         }
       ]
+    },
+    "sem-option": {
+      "source": "npl-enhanced-content/spec/schema/sem-open-questions.md",
+      "record": false,
+      "partOf": [
+        "sem-open-question"
+      ],
+      "classAliases": [
+        "div.sem-option",
+        "span.sem-option"
+      ],
+      "attributes": {
+        "recommended": {
+          "type": "flag"
+        }
+      }
     },
     "sem-note": {
       "source": "spec/schema/sem-note.md",
