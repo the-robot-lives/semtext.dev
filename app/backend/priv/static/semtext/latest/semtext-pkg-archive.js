@@ -38,20 +38,20 @@ function We(e, t) {
           m.out(c.usage);
           return;
         }
-        m.err(`loading ${e.name}…`);
+        (m.note ?? m.err).call(m, `loading ${e.name}…`);
         const d = m.err, f = m.exit;
         let w = !1, b = !1;
         const z = () => {
-          m.err = d, m.exit = f, b || f(w ? 1 : 0);
+          m.err = d, m.exit = f, m.unnote?.(), b || f(w ? 1 : 0);
         };
         return l().then((y) => {
           if (!y) {
-            m.err(`${c.name}: package chunk failed to load (${n})`), m.exit(1);
+            z(), m.err(`${c.name}: package chunk failed to load (${n})`), m.exit(1);
             return;
           }
           const $ = h();
           if ($ === void 0) {
-            m.err(`${c.name}: package chunk ${n} does not provide it`), m.exit(70);
+            z(), m.err(`${c.name}: package chunk ${n} does not provide it`), m.exit(70);
             return;
           }
           return m.err = (A) => {

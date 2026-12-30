@@ -24,7 +24,9 @@ export default defineConfig({
   // is not instrumented. The threshold is a ratchet (unit line % minus 5,
   // floored) — raise it as unit coverage grows; see docs/TEST-HEALTH.md.
   test: {
-    include: ['test/unit/**/*.test.{ts,mjs,js}'],
+    // unit tier + display tier (real-Chrome layout checks; self-skips when
+    // no Chrome is available, so headless CI without a browser stays green)
+    include: ['test/unit/**/*.test.{ts,mjs,js}', 'test/display/**/*.test.{ts,mjs,js}'],
     coverage: {
       provider: 'v8',
       include: ['src/**', 'scripts/**', 'bin/**'],

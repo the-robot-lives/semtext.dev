@@ -1,0 +1,1 @@
+const o=(e,n,t)=>{const a=e.createElement(n);return t&&(a.className=t),a},d=e=>{e.setAttribute("data-sem-upgraded","")},s=e=>{document.readyState==="loading"?document.addEventListener("DOMContentLoaded",e,{once:!0}):e()};export{o as m,s as o,d as u};

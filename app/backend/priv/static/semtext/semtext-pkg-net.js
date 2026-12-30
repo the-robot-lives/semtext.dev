@@ -38,20 +38,20 @@ function K(e, t) {
           i.out(a.usage);
           return;
         }
-        i.err(`loading ${e.name}…`);
+        (i.note ?? i.err).call(i, `loading ${e.name}…`);
         const k = i.err, S = i.exit;
         let f = !1, c = !1;
         const b = () => {
-          i.err = k, i.exit = S, c || S(f ? 1 : 0);
+          i.err = k, i.exit = S, i.unnote?.(), c || S(f ? 1 : 0);
         };
         return T().then((v) => {
           if (!v) {
-            i.err(`${a.name}: package chunk failed to load (${r})`), i.exit(1);
+            b(), i.err(`${a.name}: package chunk failed to load (${r})`), i.exit(1);
             return;
           }
           const H = o();
           if (H === void 0) {
-            i.err(`${a.name}: package chunk ${r} does not provide it`), i.exit(70);
+            b(), i.err(`${a.name}: package chunk ${r} does not provide it`), i.exit(70);
             return;
           }
           return i.err = (L) => {

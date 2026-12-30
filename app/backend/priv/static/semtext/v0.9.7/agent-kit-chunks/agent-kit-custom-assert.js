@@ -1,0 +1,2 @@
+import{C as a,a as r,b as s,d as i}from"./shared-DgOVz57_.js";import{a as o}from"./chrome-BbVY9odE.js";import"./mkelem-BhCjU7kc.js";class n extends a{static{this.properties={...r}}updated(t){super.updated(t),this.afterParse("akit-assert-chrome",()=>{o(this,"agent-kit-assert-chrome",()=>{const e=this.querySelectorAll("agent-kit-assert-expr").length;return s`<span class="agent-kit-assert-chip" data-assert-count=${String(e)}>
+          Custom asserts · ${e}</span>`})})}renderChrome(t){return s``}}i("agent-kit-custom-assert",n);

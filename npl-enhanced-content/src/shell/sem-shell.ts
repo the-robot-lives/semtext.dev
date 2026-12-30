@@ -4,6 +4,8 @@ import { SemTerminal } from '../terminal/sem-terminal.js';
 import type { ShellLine, TerminalCore } from '../terminal/terminal-core.js';
 import { lineText } from '../terminal/screen/screen.js';
 import { demoPlugin } from '../terminal/plugins/demo/plugin.js';
+import type { LabRunner } from '../terminal/plugins/sqlsim/engine/lab.js';
+import type { hookSqlsimSession } from './sqlsim-session.js';
 import { posixPlugin } from '../terminal/plugins/posix/plugin.js';
 import { cardsPlugin } from '../terminal/plugins/cards/plugin.js';
 import { PACKAGES, applyPackageMan, mountPackages } from '../terminal/packages/manifest.js';
@@ -59,11 +61,99 @@ export class SemShell extends SemTerminal {
     // reflect: the pin is author-visible state — setting `.renderer` updates
     // the attribute too (§8.5b: observed live as property AND attribute).
     renderer: { type: String, reflect: true },
+    // the lab attribute: a BUNDLED_LABS id (lab="add-backend") or inline JSON.
+    lab: { type: String },
   };
 
   declare renderer: string;
+  declare lab: string;
 
   #shellBooted = false;
+  /**
+   * The RAW `plugins` attribute value — named sqlsim tokens (`sqlsim`,
+   * `proxysql-admin`, `mysql`, `psql`, `bash`) plus any real URLs. The
+   * accessor below hands only the URLs up to SemTerminal's loader. Stored
+   * OUTSIDE the instance (WeakMap): the parent's constructor assigns
+   * `plugins` before SemShell's field initializers run, so a `#private`
+   * field would be unbranded at that moment.
+   */
+  static #rawPluginsStore = new WeakMap<SemShell, string>();
+  /** Lab runners per session core (SEMTEX-071; the `lab` attribute). */
+  static #labRunners = new WeakMap<TerminalCore, LabRunner>();
+
+  /**
+   * The injectable sqlsim-chunk loader (test seam, lazy.ts contract):
+   * tests import src/shell/sqlsim-session.ts directly and install this to
+   * stand in for the production URL fetch of semtext-sqlsim.js. Null in
+   * production — the URL import runs.
+   */
+  static sqlsimChunkLoader: (() => Promise<{ hookSqlsimSession: typeof hookSqlsimSession }>) | null = null;
+
+  /** Which bundled sqlsim manifests the raw tokens ask for. */
+  static #sqlsimTokens(raw: string): string[] {
+    const tokens = (raw ?? '').split(/\s+/).filter((token) => token !== '');
+    if (tokens.includes('sqlsim')) return ['proxysql-admin', 'mysql-sim', 'psql-sim', 'sqlsim-bash'];
+    const nameByToken: Record<string, string> = {
+      'proxysql-admin': 'proxysql-admin',
+      mysql: 'mysql-sim',
+      psql: 'psql-sim',
+      bash: 'sqlsim-bash',
+    };
+    const picked: string[] = [];
+    for (const token of tokens) {
+      const name = nameByToken[token];
+      if (name !== undefined && !picked.includes(name)) picked.push(name);
+    }
+    return picked;
+  }
+
+  /**
+   * Named (non-URL) tokens are OURS: the accessor filters them out before
+   * the parent's `plugins` handling sees the value, so SemTerminal's
+   * per-session loader never tries to FETCH `sqlsim` as a URL (SEMTEX-071).
+   * SemTerminal declares `plugins` as a field (Lit installs the real
+   * prototype accessor at finalize), so the parent's accessor is reached
+   * through its descriptor rather than `super` — which TS forbids on a
+   * parent class field.
+   */
+  /**
+   * Lit installs the `plugins` accessor on SemTerminal.prototype lazily
+   * (at finalize), so the descriptor is looked up on first use, not at
+   * class-definition time.
+   */
+  static #protoPlugins: PropertyDescriptor | null = null;
+  /** Nullable — the accessor may not be installed yet (pre-finalize).
+   * A NOT-YET-installed descriptor is returned but NOT cached (Robot
+   * Reviews #115): caching the miss would pin the pre-finalize result
+   * forever and leave the later-installed accessor unreachable. */
+  static #parentPluginsDescriptor(): PropertyDescriptor | null {
+    if (SemShell.#protoPlugins === null) {
+      const found = Object.getOwnPropertyDescriptor(SemTerminal.prototype, 'plugins');
+      if (found) SemShell.#protoPlugins = found;
+      return found ?? null;
+    }
+    return SemShell.#protoPlugins;
+  }
+
+  // @ts-expect-error — SemTerminal declares `plugins` as a field; Lit installs
+  // a real prototype accessor at finalize and this override wraps it (SEMTEX-071).
+  override get plugins(): string {
+    const descriptor = SemShell.#parentPluginsDescriptor();
+    // Pre-finalize there is no parent accessor yet; mirror what the setter
+    // stored so the pair stays in sync until Lit installs the real one
+    // (Robot Reviews #115).
+    if (!descriptor?.get) return SemShell.#rawPluginsStore.get(this) ?? '';
+    return String(descriptor.get.call(this));
+  }
+  override set plugins(value: string) {
+    SemShell.#rawPluginsStore.set(this, value ?? '');
+    const named = ['sqlsim', 'proxysql-admin', 'mysql', 'psql', 'bash'];
+    const filtered = (value ?? '')
+      .split(/\s+/)
+      .filter((token) => token !== '' && !named.includes(token))
+      .join(' ');
+    SemShell.#parentPluginsDescriptor()?.set?.call(this, filtered);
+  }
   #autostart: AutostartHandle | null = null;
   #autoRunning = false;
   /** Only the first session gets the boot novelty lines (§11.2: tabs are quiet). */
@@ -161,6 +251,49 @@ export class SemShell extends SemTerminal {
         lines.push({ kind: 'stderr', text: `package ${pm.pkg}: ${pm.error}` });
       }
     }
+    // sqlsim/lab (SEMTEX-071) moved to ./sqlsim-session.ts, built as the
+    // standalone lazy chunk `semtext-sqlsim.js` (SEMTEX-073) — the same
+    // runtime-specifier pattern as the package chunks (lazy.ts): the
+    // engine bytes never enter semtext.js, and a session that asks for
+    // neither sqlsim tokens nor a `lab` attribute fetches nothing. When
+    // sqlsim IS wanted, boot defers to the chunk: the execLine wrapper
+    // must be installed before any command, so the ready line (and hint)
+    // wait for the hook instead of racing it.
+    const wanted = SemShell.#sqlsimTokens(SemShell.#rawPluginsStore.get(this) ?? '');
+    const labRaw = (this.lab ?? '').trim();
+    if (wanted.length === 0 && labRaw === '') {
+      this.#finishBoot(lines, emit, plugins, packages, commands);
+      return;
+    }
+    const chunkUrl = new URL('semtext-sqlsim.js', import.meta.url).href;
+    const loader = SemShell.sqlsimChunkLoader
+      ? SemShell.sqlsimChunkLoader()
+      : import(/* @vite-ignore */ chunkUrl);
+    void loader
+      .then((mod: { hookSqlsimSession: typeof hookSqlsimSession }) => {
+        const result = mod.hookSqlsimSession(core, {
+          shell: this,
+          wanted,
+          labRaw,
+          onRunner: (runner) => SemShell.#labRunners.set(core, runner),
+        });
+        for (const text of result.errors) lines.push({ kind: 'stderr', text });
+        this.#finishBoot(lines, emit, plugins + result.plugins, packages, commands + result.commands);
+      })
+      .catch(() => {
+        lines.push({ kind: 'stderr', text: 'sem-shell: the sqlsim chunk (semtext-sqlsim.js) failed to load' });
+        this.#finishBoot(lines, emit, plugins, packages, commands);
+      });
+  }
+
+  /** The boot line + first-session replay hint + transcript flush. */
+  #finishBoot(
+    lines: ShellLine[],
+    emit: (lines: ShellLine[]) => void,
+    plugins: number,
+    packages: number,
+    commands: number,
+  ): void {
     lines.push({
       kind: 'stdout',
       text: `shell ready — ${plugins} plugins, ${packages} packages, ${commands} commands (type help)`,

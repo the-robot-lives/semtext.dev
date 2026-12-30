@@ -30,10 +30,11 @@
  * either order.
  */
 
-import { param } from '../shared/attr.js';
+import { chrome, param } from '../shared/attr.js';
 import { attachPreview, cloneContent } from '../shared/popover.js';
 import { openModalShell } from '../shared/modal.js';
 import { parseDataDeepLink } from '../data/deeplink.js';
+import { mk, up } from '../shared/mkelem.js';
 
 export const SEE_ALSO = ':is(sem-see-also, .sem-see-also)';
 
@@ -69,7 +70,10 @@ function resolveTarget(el: Element): ResolvedTarget {
   }
   if (kind === 'component') {
     // A component card by tag, else any element carrying the id.
-    const q = target.replace(/"/g, '\\"');
+    // Inside a double-quoted CSS string only `\` and `"` are special —
+    // escape both (CodeQL js/incomplete-sanitization #79: an unescaped
+    // `\` escapes the closing quote, throwing or mis-matching).
+    const q = target.replace(/[\\"]/g, '\\$&');
     const card = target
       ? document.querySelector(`sem-component[tag="${q}"], .sem-component[data-sem-component-tag="${q}"]`)
       : null;
@@ -170,7 +174,7 @@ function modalContent(el: Element, target: ResolvedTarget): DocumentFragment {
 
 /** Open the see-also modal over a detached holder carrying the clone. */
 function openSeeAlsoModal(el: Element, target: ResolvedTarget): void {
-  const holder = document.createElement('div');
+  const holder = mk(document, 'div');
   holder.appendChild(modalContent(el, target));
   openModalShell(holder, {
     label: target.title,
@@ -188,7 +192,7 @@ function viewAllLink(target: ResolvedTarget): HTMLAnchorElement | null {
   if (!target.href) return null;
   const a = document.createElement('a');
   a.className = 'sem-see-also-view';
-  a.setAttribute('data-sem-chrome', '');
+  chrome(a);
   a.href = target.href;
   a.target = '_blank';
   a.rel = 'noopener';
@@ -206,9 +210,8 @@ export function enhanceSeeAlsoElement(el: Element): void {
 
   if (mode === 'inline') {
     // Embed the target in place: authored children stay as the label.
-    const box = document.createElement('div');
-    box.className = 'sem-see-also-inline';
-    box.setAttribute('data-sem-chrome', '');
+    const box = mk(document, 'div', 'sem-see-also-inline');
+    chrome(box);
     if (target.el) {
       box.appendChild(cloneContent(target.el, '.sem-popover'));
     } else if (target.kind === 'file') {
@@ -218,7 +221,7 @@ export function enhanceSeeAlsoElement(el: Element): void {
       box.appendChild(code);
     }
     el.appendChild(box);
-    el.setAttribute('data-sem-upgraded', '');
+    up(el);
     return;
   }
 
@@ -226,12 +229,11 @@ export function enhanceSeeAlsoElement(el: Element): void {
   // label clone (and stay in the DOM as the JS-off record, hidden by the
   // upgraded hide-rule).
   if (el.querySelector(':scope > .sem-see-also-link')) return; // already wired
-  const label = document.createElement('span');
-  label.className = 'sem-see-also-label';
+  const label = mk(document, 'span', 'sem-see-also-label');
   label.appendChild(cloneContent(el, '.sem-popover'));
   const a = document.createElement('a');
   a.className = 'sem-see-also-link';
-  a.setAttribute('data-sem-chrome', '');
+  chrome(a);
   a.href = target.href || '#';
   a.setAttribute('aria-haspopup', 'dialog');
   a.appendChild(label);
@@ -246,7 +248,7 @@ export function enhanceSeeAlsoElement(el: Element): void {
   if (!target.el && target.kind !== 'file') {
     warn(el, `target "${param(el, 'target')}" resolves to nothing in this document`);
   }
-  el.setAttribute('data-sem-upgraded', '');
+  up(el);
 }
 
 /* ------------------------------------------------------------- deep links */
@@ -275,7 +277,7 @@ export function enhanceSeeAlso(scope: ParentNode): void {
   scope.querySelectorAll(SEE_ALSO).forEach((el) => {
     if (el.hasAttribute('data-sem-upgraded')) return;
     enhanceSeeAlsoElement(el);
-    el.setAttribute('data-sem-upgraded', '');
+    up(el);
   });
   applySeeAlsoDeepLink();
 }

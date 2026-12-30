@@ -1,1 +1,1 @@
-import{S as e}from"./base-BKd1N4qP.js";import"./lit-element-DWovE5T-.js";class m extends e{}e.register("sem-requirement",m);
+import{S as e}from"./base-hmbnEaNl.js";import"./lit-element-DWovE5T-.js";import"./mkelem-LEvJBEQ_.js";class m extends e{}e.register("sem-requirement",m);

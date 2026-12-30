@@ -37,7 +37,7 @@ describe('latest/ semtext.js — v0.6 extension layer', () => {
   });
 
   it('carries the vendored runtime the snapshot dir ships', () => {
-    const vendored = readFileSync(resolve(repo, SEMTEXT, 'v0.9.6/semtext.js'), 'utf8');
+    const vendored = readFileSync(resolve(repo, SEMTEXT, 'v0.9.7/semtext.js'), 'utf8');
     expect(jsBundle.includes(vendored.trim()), 'stale vendored base').toBe(true);
   });
 });

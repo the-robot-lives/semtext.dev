@@ -1,0 +1,1 @@
+import{A as t}from"./ticket-shared-C-Uxx434.js";import{d as i}from"./shared-DgOVz57_.js";import"./chrome-BbVY9odE.js";import"./mkelem-BhCjU7kc.js";class s extends t{static{this.ticketType="task"}}i("agent-kit-task",s);
