@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+
+- chore(deps): security dependency update — hologram 0.13.5 (PR #267, INFRAS-074) — pin `~> 0.13.5` in app/backend/mix.exs + lockfile refresh (hologram 0.13.5, postgrex 0.23.1, jose 1.11.12); app/backend compiles clean.
+
 ## 2026-11-24
 
 - feat(showcase): draftamo 3D demo page at `/showcase/draftamo` (#262, THEROB-171) — npl-enhanced-content subtree sync past upstream PR #113 (develop 947da769: draftamo-diagram native JSON export/rehydration, camera toolbar, terminal refit), semtext bundles rebuilt from the vendored copy (root/stable/latest/v0.9.6 refreshed), demo page carries the real 13-node/14-edge GraphDocument payload normalized from the holograph-m0-m1-walking-skeleton fixture, Showcase registry entry added, no-drift test nine → ten slugs; compile EXIT 0, semtext_web 253/253, dev render 200; interactive 3D hydration acceptance post-deploy vs live CDN viewer.
