@@ -6,7 +6,10 @@ defmodule SemtextWeb.AnnotateWidgetTest do
   for path <- ["/integrations", "/themes", "/extend"] do
     test "SiteLayout page #{path} carries the annotate widget", %{conn: conn} do
       body = html_response(get(conn, unquote(path)), 200)
-      assert body =~ ~s(<script type="module" #{@script})
+      # hologram 0.13.x stamps its CSP nonce ahead of the template's own
+      # attributes, so the tag prints as <script nonce="..." type="module" ...>
+      assert body =~ ~s(type="module" #{@script})
+      assert body =~ ~r/<script nonce="[A-Za-z0-9+\/=]+" type="module"/
       assert body =~ "<noizu-page-comments"
       refute body =~ ~r/<noizu-page-comments[^>]*\benabled\b/
       refute body =~ "components/page-comments/page-comments.js"
@@ -34,9 +37,14 @@ defmodule SemtextWeb.AnnotateWidgetTest do
     assert get(conn, "/js/keep-location.js").status == 200
   end
 
-  test "semtext sets no CSP header (nothing to extend)", %{conn: conn} do
+  test "semtext sends hologram's strict CSP (nonce + strict-dynamic)", %{conn: conn} do
     conn = get(conn, "/integrations")
-    assert get_resp_header(conn, "content-security-policy") == []
+    # hologram 0.13.x sends its default strict policy with every page and
+    # stamps the nonce on server-rendered scripts; nothing restricts
+    # connections, so the annotate widget's API calls are unaffected.
+    [csp] = get_resp_header(conn, "content-security-policy")
+    assert csp =~ "script-src 'nonce-"
+    assert csp =~ "'strict-dynamic'"
   end
 
   describe "www -> apex redirect" do
