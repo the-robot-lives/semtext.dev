@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-sem-theme="minimal-tech-light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SemText · open questions (element form)</title>
+
+<!-- Core CSS, substituted at build time by scripts/build-standalone.mjs so
+     the emitted dist/demo page opens from file:// with no network. -->
+<!-- sem:inline theme minimal-tech-light -->
+<!-- sem:inline vocabulary -->
+
+<style>
+  .sem-enhanced-document { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1rem; }
+  h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; margin: 0 0 .5rem; }
+  h2 { font-size: 1.15rem; font-weight: 600; margin: 2.25rem 0 .5rem; }
+  p  { margin: .6rem 0; }
+</style>
+
+<!-- The one bundle carries the vanilla core, the reading behaviours and the
+     file-safe element set — sem-open-questions registers synchronously in
+     it (scripts/entries/file-safe-elements.ts), so this page is live from
+     file:// with no chunk fetch. The document reads as plain prose without
+     it: the questions stay visible and nothing is hidden. -->
+<!-- sem:inline bundle -->
+</head>
+
+<body>
+<div class="sem-enhanced-document">
+
+  <h1>Release decision — an open-questions document</h1>
+  <p>Demonstrates <code>sem-open-questions</code> in the element form: a
+  checklist the reader completes. Unlike a quiz, the author does not
+  hold the answers — each entry is a question awaiting this reader's own
+  choice and notes. The form below is live: click an option, type a note,
+  press "Copy answers".</p>
+
+  <sem-note variant="info">
+    Everything happens in this page. Answers persist in your browser's local
+    storage under <code>semtext.open-questions.oq-release</code> (keyed on the
+    collection's <code>id</code>, per origin) and reload with the page. No
+    network, no submit endpoint — copy-to-clipboard is the only transport.
+  </sem-note>
+
+  <h2>A release-decision form</h2>
+  <p>Three questions a reviewer answers before signing off a deploy. The
+  first two offer choices — the marked one is the author's recommendation;
+  the third is free-form. Answer them, then copy the block for your agent.</p>
+
+  <sem-source data-label="Release decision form" id="s-form">
+  <sem-open-questions id="oq-release" kind="release-decision">
+    <sem-open-question id="oq-schema">
+      <question>Is the schema change verified in the target's changelog table?</question>
+      <sem-option recommended>Yes — applied and present in databasechangelog</sem-option>
+      <sem-option>No — hold the deploy until it is</sem-option>
+    </sem-open-question>
+    <sem-open-question id="oq-rollback">
+      <question>Who owns the rollback if the deploy regresses?</question>
+      <sem-option recommended>On-call operator, per the deploy runbook</sem-option>
+      <sem-option>Release manager</sem-option>
+      <sem-option>No owner assigned yet</sem-option>
+    </sem-open-question>
+    <sem-open-question id="oq-notes">
+      <question>Anything else the reviewer should know before sign-off?</question>
+    </sem-open-question>
+  </sem-open-questions>
+  </sem-source>
+
+  <h2>What you author</h2>
+  <p>A collection with <code>sem-open-question</code> entries. An entry is
+  its <code>&lt;question&gt;</code> text plus optional
+  <code>sem-option</code> children; <code>recommended</code> marks the
+  suggested choice, and the enhanced tier renders it first whether or not
+  you authored it first (author it first anyway — with no script, authored
+  order is all a reader sees). An entry with no options keeps a plain
+  free-form answer.</p>
+
+  <sem-code data-lang="html" data-filename="release-decision.html">
+<pre><code>&lt;sem-open-questions id="oq-release" kind="release-decision"&gt;
+  &lt;sem-open-question id="oq-schema"&gt;
+    &lt;question&gt;Is the schema change verified in the target's changelog table?&lt;/question&gt;
+    &lt;sem-option recommended&gt;Yes — applied and present in databasechangelog&lt;/sem-option&gt;
+    &lt;sem-option&gt;No — hold the deploy until it is&lt;/sem-option&gt;
+  &lt;/sem-open-question&gt;
+  &lt;sem-open-question id="oq-notes"&gt;
+    &lt;question&gt;Anything else the reviewer should know before sign-off?&lt;/question&gt;
+  &lt;/sem-open-question&gt;
+&lt;/sem-open-questions&gt;</code></pre>
+  </sem-code>
+
+  <h2>The copy-to-chat workflow</h2>
+  <sem-procedure kind="workflow" role="list" aria-label="Copy-to-chat workflow">
+    <sem-step role="listitem">
+      Answer the form: click a choice on each option entry (click again to
+      clear it), type notes into the field beneath. Choices and notes
+      persist with the answers as you type.
+    </sem-step>
+    <sem-step role="listitem">
+      Press “Copy answers” at the foot of the collection. The
+      clipboard carries plain text — one block per entry, with
+      <code>Question:</code>, <code>Chosen:</code> and <code>Notes:</code>
+      lines on option entries, <code>Question:</code> and
+      <code>Answer:</code> on free-form ones.
+    </sem-step>
+    <sem-step role="listitem">
+      Paste the block into the chat with your agent. It is the reader's
+      completed record — the agent reads it like any text, and nothing in
+      the document ever left your browser to produce it.
+    </sem-step>
+  </sem-procedure>
+
+  <sem-note variant="tip">
+    The reader's answers are local state, not record content: extraction
+    returns the authored questions only, so the document a machine reads is
+    the same whether anyone has answered it or not.
+  </sem-note>
+
+</div>
+</body>
+</html>
