@@ -1,1 +1,0 @@
-import{A as i}from"./reference-shared-DbqGrTZI.js";import{d as t}from"./shared-BFT5ldMs.js";import"./chrome-CW-g0rG5.js";class a extends i{static{this.refKind="organization"}}t("agent-kit-organization",a);

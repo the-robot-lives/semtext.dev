@@ -2,10 +2,10 @@
  * md/element — sem-md: chrome, rendered body, raw fence, toggle and copy.
  *
  * Spec: spec/schema/sem-md.md. Idempotent per element: chrome already
- * present means nothing is built again, which lets the Lit wrapper call
- * this after the bundle may already have run (or vice versa). The tier
- * marker is NOT set here — the bundle's document scan stamps
- * `data-sem-fallback`, the Lit wrapper stamps `data-sem-upgraded`.
+ * present means nothing is built again, which lets the Lit component call
+ * this after the bundle scan may already have run (or vice versa). The
+ * marker is NOT set here — the calling layer (bundle scan or component)
+ * stamps `data-sem-upgraded`.
  *
  * The element's text is consumed: after enhancement it holds exactly the
  * chrome, the rendered `.sem-md-body` and the `.sem-md-raw` fence whose
@@ -22,6 +22,7 @@ import { param } from '../shared/attr.js';
 import { normalizeMd } from '../shared/mdsource.js';
 import { parseBlocks } from './parse.js';
 import { copyText, canCopy } from '../shared/clipboard.js';
+import { aria, mk } from '../shared/mkelem.js';
 
 export const MD = ':is(sem-md, .sem-md)';
 
@@ -69,27 +70,30 @@ function build(el: Element, source: string, enhanceFence?: (fence: Element) => v
   const controls = (param(el, 'controls') || 'toggle,copy').split(/[,\s]+/).filter(Boolean);
   const label = param(el, 'label') || '';
   let raw = param(el, 'view-as') === 'raw';
-  el.textContent = '';
+  // Marker-preserving wipe: lit light-DOM part markers are runtime chrome —
+  // ejecting them makes the NEXT render throw ("ChildPart has no parentNode").
+  for (const n of Array.from(el.childNodes)) {
+    if (n.nodeType === Node.COMMENT_NODE) continue; // lit part markers
+    el.removeChild(n);
+  }
 
   const div = (cls: string): HTMLDivElement => {
-    const d = document.createElement('div');
+    const d = mk(document, 'div');
     d.className = cls;
     return d;
   };
   const chrome = div('sem-md-chrome');
   if (label) {
-    const s = document.createElement('span');
-    s.className = 'sem-md-label';
+    const s = mk(document, 'span', 'sem-md-label');
     s.textContent = label;
     chrome.appendChild(s);
   }
-  const status = document.createElement('span');
-  status.className = 'sem-md-status';
+  const status = mk(document, 'span', 'sem-md-status');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
 
   const button = (act: string, text: string): HTMLButtonElement => {
-    const b = document.createElement('button');
+    const b = mk(document, 'button');
     b.type = 'button';
     b.setAttribute('data-act', act);
     b.textContent = text;
@@ -100,7 +104,7 @@ function build(el: Element, source: string, enhanceFence?: (fence: Element) => v
   const copyOk = canCopy();
   controls.forEach((c) => {
     if (c === 'toggle' && !toggle) toggle = button('toggle', 'Markdown');
-    if (c === 'copy' && copyOk) button('copy', 'Copy').setAttribute('aria-label', 'Copy Markdown');
+    if (c === 'copy' && copyOk) aria(button('copy', 'Copy'), 'Copy Markdown');
   });
   chrome.appendChild(status);
 

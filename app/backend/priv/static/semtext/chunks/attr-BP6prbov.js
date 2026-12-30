@@ -1,1 +1,0 @@
-function u(t,a){const r=t.getAttribute("data-"+a);return r!==null?r:t.getAttribute(a)}function e(t,a){return t.hasAttribute("data-"+a)||t.hasAttribute(a)}function s(t){t.setAttribute("data-sem-chrome","")}export{s as c,e as h,u as p};

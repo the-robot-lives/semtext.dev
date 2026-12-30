@@ -1,2 +1,0 @@
-import{C as c,a as r,b as a,d as i}from"./shared-DgOVz57_.js";import{a as n}from"./chrome-BbVY9odE.js";import"./mkelem-BhCjU7kc.js";class s extends c{static{this.properties={...r}}updated(e){super.updated(e),this.afterParse("akit-acceptance-chrome",()=>{n(this,"agent-kit-acceptance-chrome",()=>{const t=this.querySelectorAll("agent-kit-criterion").length;return a`<span class="agent-kit-acceptance-chip" data-criteria-count=${String(t)}>
-          Acceptance criteria · ${t}</span>`})})}renderChrome(e){return a``}}i("agent-kit-acceptance-criteria",s);
