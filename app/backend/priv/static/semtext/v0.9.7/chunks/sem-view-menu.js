@@ -1,4 +1,4 @@
-import{S as m}from"./base-DCfGoWOK.js";import{r as f,w,a as p}from"./state-DQzN6Rzz.js";import{m as u}from"./mkelem-BhCjU7kc.js";import"./lit-element-DWovE5T-.js";const l="semtext.view.full-width",v=`/* ── sem-view-menu full-width ── */
+import{S as m}from"./base-hmbnEaNl.js";import{r as f,w,a as p}from"./state-DQzN6Rzz.js";import{m as u}from"./mkelem-LEvJBEQ_.js";import"./lit-element-DWovE5T-.js";const l="semtext.view.full-width",v=`/* ── sem-view-menu full-width ── */
 @media screen {
   :root[data-full-width] :is(sem-enhanced-document, .sem-enhanced-document, body > main, body > article) {
     max-width: var(--sem-full-width-measure, none);
