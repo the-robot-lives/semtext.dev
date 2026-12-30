@@ -16,6 +16,8 @@ defmodule SemtextWeb.Hologram.Components.Site.HeaderMenu do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :open, :any
 
   def init(_props, component, _server) do
     put_state(component, :open, false)

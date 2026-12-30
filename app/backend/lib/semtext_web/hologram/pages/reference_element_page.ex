@@ -41,6 +41,34 @@ defmodule SemtextWeb.Hologram.Pages.ReferenceElementPage do
     load_semtext_bundle: true,
     load_semext_bundle: true
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :bucket_label, :any
+  state :children, :any
+  state :claude, :any
+  state :description, :any
+  state :family_label, :any
+  state :family_pill, :any
+  state :found, :any
+  state :gap_note, :any
+  state :group, :any
+  state :groups, :any
+  state :has_children, :any
+  state :has_examples, :any
+  state :is_sem_md, :any
+  state :missing, :any
+  state :name, :any
+  state :no_options_note, :any
+  state :options_in, :any
+  state :options_in_href, :any
+  state :page_title, :any
+  state :primary, :any
+  state :promptlingo_href, :any
+  state :slug, :any
+  state :source_ref, :any
+  state :summary, :any
+  state :tag_attrs, :any
+  state :variants, :any
+
   def init(%{element: slug}, component, _server) do
     case Tags.tag_by_slug(slug) do
       nil ->

@@ -36,6 +36,8 @@ defmodule SemtextWeb.Hologram.Components.Landing.TryViews do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :tabs, :any
 
   @tabs [
     %{
@@ -116,11 +118,15 @@ defmodule SemtextWeb.Hologram.Components.Landing.TryViews do
   def init(_props, component, _server) do
     tabs =
       Enum.map(@tabs, fn tab ->
-        Map.put(tab, :lines, Enum.map(tab.lines, fn
-          "" -> %{cls: "block whitespace-pre", text: " "}
-          "$ " <> rest -> %{cls: "block whitespace-pre text-violet-soft", text: "$ " <> rest}
-          line -> %{cls: "block whitespace-pre", text: line}
-        end))
+        Map.put(
+          tab,
+          :lines,
+          Enum.map(tab.lines, fn
+            "" -> %{cls: "block whitespace-pre", text: " "}
+            "$ " <> rest -> %{cls: "block whitespace-pre text-violet-soft", text: "$ " <> rest}
+            line -> %{cls: "block whitespace-pre", text: line}
+          end)
+        )
       end)
 
     put_state(component, tabs: tabs)

@@ -30,6 +30,11 @@ defmodule SemtextWeb.Hologram.Components.Reference.ClaudeExample do
   prop :example, :map, required: true
   prop :always_on, :boolean, default: false
   prop :show_render, :boolean, default: false
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :copied, :any
+  state :copy_js, :any
+  state :expanded, :any
+  state :view, :any
 
   def init(props, component, _server), do: do_init(props, component)
   def init(props, component), do: do_init(props, component)

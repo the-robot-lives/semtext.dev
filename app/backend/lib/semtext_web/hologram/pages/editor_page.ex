@@ -50,6 +50,10 @@ defmodule SemtextWeb.Hologram.Pages.EditorPage do
     og_image: "/og-editor-0.8.2.jpg",
     hide_footer: true
 
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :boot_js, :any
+  state :flags_js, :any
+
   # init/3 (server-only) computes the content-hashed URLs for the two
   # site-owned scripts: Plug.Static's heuristic caching serves stale
   # copies of edited files, so the tags must carry the ?v= hash. The

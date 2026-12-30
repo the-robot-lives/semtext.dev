@@ -21,6 +21,8 @@ defmodule SemtextWeb.Hologram.Components.Site.AddonsCarousel do
   """
 
   use Hologram.Component
+  # Hologram 0.13 requires every state key to be declared (StateError at render otherwise).
+  state :index, :any
 
   alias SemtextWeb.Hologram.Components.Site.AddonMocks.{
     CoursePanel,
