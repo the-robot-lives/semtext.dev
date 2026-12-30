@@ -370,3 +370,56 @@ jobs:
           done
           echo "::error::chart bump for sha-${SHORT} NOT pushed after 5 attempts; re-run this job"
           exit 1
+
+  # Post-deploy verification (main only). The static bundle is committed in
+  # git and baked into the release image, so a green release can still serve
+  # STALE bytes for the ArgoCD-sync/pod-roll window (2026-12-30: sha-e4dd7cf
+  # went green at 21:06 UTC but the pod rolled at 21:13 — an eight-minute
+  # window where the live site served the pre-upgrade bundle with nothing to
+  # catch it; cf-cache is REVALIDATED/no-cache so Cloudflare is never the
+  # culprit, the origin is). This job polls the live bundle until it matches
+  # the bundle baked into the image we just bumped to, and fails loudly if
+  # convergence never happens. The digest match transitively proves the
+  # sem-open-question / sem-view-menu element registrations (the expected
+  # file is the one carrying them); the greps below are the human-readable
+  # evidence line for that invariant.
+  verify-deploy:
+    needs: [bump-chart]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Expected bundle digest
+        id: expected
+        run: |
+          EXPECTED=$(sha256sum "${APP_DIR}/backend/priv/static/semtext/latest/semtext.js" | cut -d' ' -f1)
+          echo "sha=${EXPECTED}" >> "$GITHUB_OUTPUT"
+          echo "expected bundle digest: ${EXPECTED:0:12}"
+      - name: Poll live bundle until it matches (15 min max)
+        env:
+          EXPECTED: ${{ steps.expected.outputs.sha }}
+          URL: https://semtext.dev/semtext/latest/semtext.js
+        run: |
+          set -euo pipefail
+          deadline=$(( $(date +%s) + 15 * 60 ))
+          tmp=$(mktemp)
+          while :; do
+            if curl -fsSL --max-time 30 "$URL" -o "$tmp"; then
+              served=$(sha256sum "$tmp" | cut -d' ' -f1)
+              if [ "$served" = "$EXPECTED" ]; then
+                grep -q 'sem-open-question' "$tmp" || { echo "::error::digest matched but sem-open-question registration missing"; exit 1; }
+                grep -q 'sem-view-menu' "$tmp" || { echo "::error::digest matched but sem-view-menu registration missing"; exit 1; }
+                echo "::notice::live bundle matches the deployed image (${served:0:12}) — sem-open-question / sem-view-menu registrations live"
+                exit 0
+              fi
+              echo "served ${served:0:12} != expected ${EXPECTED:0:12}; ArgoCD sync / pod roll still pending"
+            else
+              echo "live fetch failed; retrying"
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::live site still serving a stale bundle after 15m (expected ${EXPECTED:0:12}); ArgoCD sync or pod restart required"
+              exit 1
+            fi
+            sleep 30
+          done
